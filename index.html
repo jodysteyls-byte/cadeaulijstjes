@@ -57,7 +57,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .gift{width:clamp(96px,12vw,140px);flex:none;transform:rotate(-6deg)}
 main{max-width:1240px;margin:0 auto;padding:clamp(34px,4vw,56px) max(5vw,16px) 64px}
 .status{background:var(--snow);border-radius:14px;padding:14px 18px;margin:0 0 30px}
-.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:40px 24px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));grid-auto-rows:2px;gap:0 24px;align-items:start}
+.board>*{margin-top:30px}
 .col{position:relative;background:var(--card);border-radius:22px;padding:0 0 14px;box-shadow:0 3px 0 var(--line),0 10px 24px rgba(30,58,46,.08);transform:rotate(var(--r,0deg));transition:transform .2s}
 .col:nth-child(odd){--r:-.7deg}.col:nth-child(even){--r:.8deg}
 .col:hover{--r:0deg}
@@ -73,10 +74,10 @@ main{max-width:1240px;margin:0 auto;padding:clamp(34px,4vw,56px) max(5vw,16px) 6
 .icon{width:44px;height:44px;border:0;background:rgba(255,255,255,.14);border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--cream);flex:none}
 .icon:hover{background:rgba(255,255,255,.28)}
 .wl{list-style:none;margin:0;padding:6px 18px 0}
-.wish{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:2px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.wish{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:2px 12px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}
 .wish:last-child{border-bottom:0}
 .wmid{grid-column:2;min-width:0}
-.wside{grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.wside{grid-column:3;display:flex;align-items:center;gap:2px}
 .wtop{display:flex;align-items:center;gap:6px}
 .heart{width:18px;height:18px;flex:none;color:var(--red)}
 .wt{display:block;font-weight:700;font-size:1.06rem;line-height:1.3;overflow-wrap:break-word;color:var(--ink)}
@@ -85,12 +86,12 @@ a.wt{text-decoration:underline;text-decoration-color:var(--gold);text-underline-
 .note{margin:3px 0 0;color:var(--soft);font-size:.98rem;white-space:pre-line;overflow-wrap:break-word}
 .shop{display:inline-block;font-size:.92rem;color:var(--soft);text-decoration:none;overflow-wrap:anywhere;padding:4px 0 0}
 .shop:hover{color:var(--ink);text-decoration:underline}
-.edit{border:0;background:transparent;color:var(--soft);cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;margin-right:-8px}
+.edit{border:0;background:transparent;color:var(--soft);cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;margin:-6px -8px -6px 0}
 .edit:hover{background:var(--snow);color:var(--ink)}
 .none{color:var(--soft);font-style:italic;padding:14px 0}
 .add{display:block;width:calc(100% - 36px);margin:8px 18px 0;min-height:44px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--c) 60%,var(--line));background:transparent;cursor:pointer;font-weight:700;color:var(--ink)}
 .add:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
-.addp{min-height:150px;border:2px dashed var(--line);background:transparent;border-radius:22px;cursor:pointer;font-weight:700;color:var(--soft);font-size:1.05rem}
+.addp{min-height:64px;border:2px dashed var(--line);background:transparent;border-radius:22px;cursor:pointer;font-weight:700;color:var(--soft);font-size:1.05rem}
 .addp:hover{color:var(--ink);background:var(--snow)}
 dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(10,25,18,.35);border-top:10px solid var(--red)}
 dialog::backdrop{background:rgba(14,34,25,.5)}
@@ -126,10 +127,10 @@ legend{font-weight:500;font-size:.98rem;padding:0;margin-bottom:8px}
 .sw input:disabled{cursor:not-allowed}
 .sw input:disabled+span{opacity:.35;background:repeating-linear-gradient(45deg,var(--s) 0 5px,transparent 5px 9px);box-shadow:inset 0 0 0 2px var(--s)}
 .swinfo{margin:0;font-size:.92rem;color:var(--soft)}
-.thumb,.ph{grid-column:1;grid-row:1 / span 2;width:56px;height:56px;border-radius:12px;border:0;padding:0;background:var(--snow);overflow:hidden;margin-top:2px}
+.thumb,.ph{grid-column:1;grid-row:1 / span 2;width:46px;height:46px;border-radius:11px;border:0;padding:0;background:var(--snow);overflow:hidden;margin-top:2px}
 .thumb{cursor:zoom-in}
 .ph{display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
-.ph svg{width:28px;height:28px;opacity:.9}
+.ph svg{width:24px;height:24px;opacity:.9}
 .thumb img,.photo img{width:100%;height:100%;object-fit:cover;display:block}
 .lbl{display:grid;gap:6px;font-weight:500;font-size:.98rem}
 .photo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -141,7 +142,7 @@ legend{font-weight:500;font-size:.98rem;padding:0;margin-bottom:8px}
 #dimg .in{padding:14px;display:grid;gap:12px}
 #dimg img{display:block;width:100%;height:auto;border-radius:14px}
 #dimg p{margin:0;font-weight:700;padding:0 4px}
-@media(max-width:600px){.gift{display:none}.board{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:1fr}.col{--r:0deg!important}}
+@media(max-width:600px){.gift{display:none}.board{grid-template-columns:minmax(0,1fr);column-gap:0}.two{grid-template-columns:1fr}.col{--r:0deg!important}}
 </style>
 </head>
 <body>
@@ -300,7 +301,7 @@ const ICON_RULES=[
   ['game',['game','playstation','=ps5','=ps4','xbox','nintendo','=switch','controller','gamepad','=wii','=vr','vr-bril','steam']],
   ['spel',['bordspel','gezelschapsspel','kaartspel','puzzel','=spel','spelletje','dobbelsteen','=uno','monopoly','rummikub','=schaak','kwartet','=catan','=dixit','=quiz']],
   ['horloge',['horloge','smartwatch','=klok','wekker']],
-  ['boek',['boek','roman','=strip','strips','=manga','e-reader','=kindle','=lezen','dichtbundel','tijdschrift','magazine','=atlas','luisterboek','=kobo','leesvoer']],
+  ['boek',['boek','roman','=strip','strips','=manga','e-reader','=kindle','=lezen','dichtbundel','tijdschrift','magazine','=atlas','luisterboek','=kobo','leesvoer','vogue','=libelle','=flair','=humo','=knack','=glamour']],
   ['gsm',['=gsm','smartphone','iphone','telefoon','tablet','=ipad','oplader','powerbank','hoesje','gsmhoes','simkaart']],
   ['laptop',['laptop','computer','=pc','toetsenbord','=muis','monitor','=usb','harde schijf','webcam','printer']],
   ['camera',['camera','fototoestel','polaroid','instax','=lens','gopro','statief','verrekijker']],
@@ -314,7 +315,7 @@ const ICON_RULES=[
   ['schoen',['schoen','sneaker','laars','laarzen','botten','pantoffel','sloffen','=slof','slipper','sandaal','sandalen','=crocs','=vans']],
   ['trui',['trui','hoodie','sweater','=vest','vestje','bodywarmer','shirt','blouse','hemd','broek','jeans','=jas','jasje','winterjas','regenjas','jurk','=rok','rokje','pyjama','kleding','kleren','=top','topje','legging','badpak','bikini','ondergoed','=beha','=bh','kostuum','=das','onesie','badjas','ochtendjas']],
   ['paraplu',['paraplu','regenponcho']],
-  ['juweel',['ketting','armband','oorbel','=ring','ringetje','oorring','juweel','juwelen','sieraad','sieraden','=hanger','broche','haarspeld','haarclip']],
+  ['juweel',['ketting','armband','oorbel','=ring','ringetje','oorring','juweel','juwelen','sieraad','sieraden','=hanger','broche','haarspeld','haarclip','piercing','knekki','haarelastiek','scrunchie']],
   ['sleutel',['sleutelhanger','=sleutel']],
   ['tas',['rugzak','handtas','schoudertas','=tas','tasje','=tassen','portemonnee','portefeuille','=etui','pennenzak','toilettas','sporttas','heuptas','shopper']],
   ['verzorging',['parfum','eau de','make-up','makeup','lippenstift','mascara','=creme','handcreme','dagcreme','bodylotion','lotion','shampoo','nagellak','=zeep','douchegel','badbruis','skincare','verzorging','gezichtsmasker','=serum','haarborstel','=fohn','stijltang','krultang','scheerapparaat','tandenborstel','badzout','massageolie','=olie','geurtje','deodorant','=deo']],
@@ -415,6 +416,15 @@ function wishHtml(w){
   const side=`<div class="wside">${top}${canWrite?`<button class="edit" type="button" data-edit="${esc(w.id)}" aria-label="${esc(w.title)} bewerken" title="Bewerken">${PEN}</button>`:''}</div>`;
   return `<li class="wish">${pic}${mid}${side}</li>`;
 }
+/* metselwerk-indeling: elk label schuift op tot net onder het vorige in zijn kolom */
+function layoutBoard(){
+  for(const el of board.children){el.style.gridRowEnd='';}
+  for(const el of board.children){const h=el.offsetHeight+30+8;el.style.gridRowEnd='span '+Math.max(1,Math.ceil(h/2));}
+}
+let boardW=0;
+new ResizeObserver(()=>{const w=board.clientWidth;if(w!==boardW){boardW=w;layoutBoard()}}).observe(board);
+board.addEventListener('load',()=>layoutBoard(),true);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layoutBoard);
 function render(){
   const ps=sortedPeople(),cm=colorMap();
   board.innerHTML=ps.map(p=>{
@@ -427,6 +437,7 @@ function render(){
   }).join('')+(canWrite?`<button class="addp" type="button" id="addPerson">+ Persoon toevoegen</button>`:'');
   if(!ps.length&&!canWrite&&loaded)board.innerHTML='<p class="none">Er hangen nog geen lijstjes aan de boom.</p>';
   $('#ro').hidden=canWrite||!loaded;
+  layoutBoard();
 }
 function apply(d){if(!d)return;people=d.people||[];wishes=d.wishes||[];loaded=true;setStatus('');render()}
 
