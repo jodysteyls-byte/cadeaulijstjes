@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cadeaulijstjes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1E4A38">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Cadeaulijstjes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* VOICE: speels en feestelijk, de kerstboom in de woonkamer
+   IDEA: elk gezinslid is een cadeaulabel dat aan een touwtje onder de lichtjesslinger hangt
+   PICTURE: dennengroene kopband met slinger, sneeuw en een pakje; daaronder de hangende labels zelf
+   COLOUR and TYPE: dennengroen, kerstrood, goud op sneeuwcrème; Shrikhand + Alegreya Sans
+   LAYOUT: kopband over de volle breedte, raster van labels dat op gsm onder elkaar valt */
+:root{color-scheme:light dark;
+  --bg:light-dark(#FBF6EE,#121C18);--card:light-dark(#FFFFFF,#1D2A24);--ink:light-dark(#1E3A2E,#F5EEE2);
+  --soft:light-dark(#5B6F64,#B5C3BA);--line:light-dark(#EADFCF,#33443B);--snow:light-dark(#F4ECDF,#26352E);
+  --pine:light-dark(#1E4A38,#0E2219);--red:#C8392B;--gold:#E9B44C;--cream:#FFF8EC;
+  --display:"Shrikhand",Georgia,serif;--body:"Alegreya Sans","Segoe UI",sans-serif}
+:root{--head:var(--pine);--headink:var(--cream);--hl:var(--gold);--wire:#0B1F16;--flake:#fff;--btnbg:var(--red);
+  --gb:#C8392B;--gs:#A82E22;--gl:#D9493A;--gr:#E9B44C;--gk:#C9962F}
+:root[data-kerst=zuurstok]{--bg:light-dark(#FDF4F0,#1B1210);--snow:light-dark(#F7E7E1,#2E1E1A);--head:#C8392B;--headbg:repeating-linear-gradient(135deg,#C8392B 0 42px,#D04536 42px 84px);--hl:#FFE7A8;--wire:#6E1A12;--btnbg:#2F6B4F;--gb:#FFF8EC;--gs:#EADFCF;--gl:#FFFFFF;--gr:#2F6B4F;--gk:#24563F}
+:root[data-kerst=sneeuwnacht]{--bg:light-dark(#EEF3F9,#0F1629);--snow:light-dark(#DFE8F3,#1E2A44);--line:light-dark(#D6E0EC,#2B3A57);--head:#1C2A4A;--hl:#A9D6F5;--wire:#0B1328;--btnbg:#2F5D9E;--gb:#E9F2FB;--gs:#C9DAEC;--gl:#FFFFFF;--gr:#C8392B;--gk:#A82E22}
+:root[data-kerst=gluhwein]{--bg:light-dark(#FBF1EA,#1A0F12);--snow:light-dark(#F4E3D8,#2E1C20);--head:#5E1A2B;--hl:#F2C76A;--wire:#2B0A13;--btnbg:#8E2A3F;--gb:#E9B44C;--gs:#C9962F;--gl:#F2C76A;--gr:#8E2A3F;--gk:#6E1E30}
+:root[data-kerst=hygge]{--bg:light-dark(#F7F0E6,#1A1612);--head:light-dark(#F1E6D6,#2B2520);--headink:light-dark(#3B2A20,#F5EEE2);--hl:light-dark(#B23A2B,#F09A82);--wire:light-dark(#8A6B4E,#0F0C0A);--flake:light-dark(#C9B79F,#FFFFFF);--btnbg:#B23A2B}
+.themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+.themes>span{font-weight:700;font-size:.98rem;margin-right:2px}
+.themes button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px 6px 8px;border-radius:999px;border:0;background:color-mix(in srgb,var(--headink) 12%,transparent);color:var(--headink);cursor:pointer;font-weight:500;font-size:.95rem;white-space:nowrap}
+.themes button:hover{background:color-mix(in srgb,var(--headink) 22%,transparent)}
+.themes button[aria-pressed=true]{background:var(--headink);color:color-mix(in srgb,var(--head) 100%,#000);font-weight:700}
+.themes i{width:22px;height:22px;border-radius:50%;flex:none;background:var(--d);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.top{position:relative;overflow:hidden;background:var(--headbg,var(--head));color:var(--headink);transition:background .4s;padding:0 0 clamp(30px,4vw,50px)}
+.lights{position:relative;height:34px;display:flex}
+.lights::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:var(--wire);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='22'%3E%3Cpath d='M0 3 Q24 21 48 3' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='22'%3E%3Cpath d='M0 3 Q24 21 48 3' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x}
+.lights span{flex:none;width:48px;position:relative}
+.lights span::before{content:"";position:absolute;left:21px;top:10px;width:6px;height:5px;background:var(--wire);border-radius:2px}
+.lights span::after{content:"";position:absolute;left:18px;top:14px;width:12px;height:17px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--b);box-shadow:0 0 14px 3px color-mix(in srgb,var(--b) 70%,transparent)}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:var(--flake);opacity:.85}
+@media(prefers-reduced-motion:no-preference){.snow i{animation:fall linear infinite}@keyframes fall{to{transform:translate3d(var(--dx),300px,0)}}}
+.top .in{position:relative;max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,34px) max(5vw,16px) 0;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.top h1{font-size:clamp(38px,5.4vw,56px);color:var(--headink);white-space:nowrap;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.top p{margin:12px 0 0;font-size:1.2rem;font-weight:500;max-width:36ch}
+.top p b{color:var(--hl)}
+.gift{width:clamp(96px,12vw,140px);flex:none;transform:rotate(-6deg)}
+main{max-width:1240px;margin:0 auto;padding:clamp(34px,4vw,56px) max(5vw,16px) 64px}
+.status{background:var(--snow);border-radius:14px;padding:14px 18px;margin:0 0 30px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:40px 24px;align-items:start}
+.col{position:relative;background:var(--card);border-radius:22px;padding:0 0 14px;box-shadow:0 3px 0 var(--line),0 10px 24px rgba(30,58,46,.08);transform:rotate(var(--r,0deg));transition:transform .2s}
+.col:nth-child(odd){--r:-.7deg}.col:nth-child(even){--r:.8deg}
+.col:hover{--r:0deg}
+.col::before{content:"";position:absolute;left:50%;top:-26px;width:2px;height:34px;background:var(--c);transform:translateX(-50%);z-index:1}
+.ch{position:relative;display:flex;align-items:center;gap:14px;padding:26px 18px 16px;border-radius:22px 22px 0 0;background:var(--c);color:var(--cream)}
+.ch::before{content:"";position:absolute;left:50%;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.av{position:relative;width:46px;height:46px;border-radius:50%;background:var(--cream);color:var(--c);display:grid;place-items:center;font-family:var(--display);font-size:1.3rem;flex:none;margin-top:6px}
+.av::before{content:"";position:absolute;left:4px;top:-15px;width:34px;height:22px;background:var(--red);clip-path:polygon(0 100%,62% 0,100% 100%);border-bottom:5px solid #fff;transform:rotate(-14deg);filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
+.av::after{content:"";position:absolute;left:22px;top:-19px;width:10px;height:10px;border-radius:50%;background:#fff;transform:rotate(-14deg)}
+.nm{flex:1;display:grid;gap:2px}
+.ch h2{font-size:clamp(1.25rem,1rem + 1.2vw,1.6rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;hyphens:none;word-break:keep-all;padding-bottom:2px}
+.cnt{font-size:.92rem;opacity:.9;white-space:nowrap}
+.icon{width:44px;height:44px;border:0;background:rgba(255,255,255,.14);border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--cream);flex:none}
+.icon:hover{background:rgba(255,255,255,.28)}
+.wl{list-style:none;margin:0;padding:6px 18px 0}
+.wish{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:2px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.wish:last-child{border-bottom:0}
+.wmid{grid-column:2;min-width:0}
+.wside{grid-column:3;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.wtop{display:flex;align-items:center;gap:6px}
+.heart{width:18px;height:18px;flex:none;color:var(--red)}
+.wt{display:block;font-weight:700;font-size:1.06rem;line-height:1.3;overflow-wrap:break-word;color:var(--ink)}
+a.wt{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;text-decoration-thickness:2px}
+.price{white-space:nowrap;font-size:.92rem;background:var(--snow);border-radius:999px;padding:1px 10px}
+.note{margin:3px 0 0;color:var(--soft);font-size:.98rem;white-space:pre-line;overflow-wrap:break-word}
+.shop{display:inline-block;font-size:.92rem;color:var(--soft);text-decoration:none;overflow-wrap:anywhere;padding:4px 0 0}
+.shop:hover{color:var(--ink);text-decoration:underline}
+.edit{border:0;background:transparent;color:var(--soft);cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;margin-right:-8px}
+.edit:hover{background:var(--snow);color:var(--ink)}
+.none{color:var(--soft);font-style:italic;padding:14px 0}
+.add{display:block;width:calc(100% - 36px);margin:8px 18px 0;min-height:44px;border-radius:12px;border:2px dashed color-mix(in srgb,var(--c) 60%,var(--line));background:transparent;cursor:pointer;font-weight:700;color:var(--ink)}
+.add:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
+.addp{min-height:150px;border:2px dashed var(--line);background:transparent;border-radius:22px;cursor:pointer;font-weight:700;color:var(--soft);font-size:1.05rem}
+.addp:hover{color:var(--ink);background:var(--snow)}
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(10,25,18,.35);border-top:10px solid var(--red)}
+dialog::backdrop{background:rgba(14,34,25,.5)}
+dialog form{padding:22px 22px 18px;display:grid;gap:14px}
+dialog h3{font-size:1.6rem}
+label{display:grid;gap:4px;font-weight:500;font-size:.98rem}
+input:not([type=checkbox]),select,textarea{font-size:16px;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.err{margin:0;color:#B3261E;font-weight:500}
+.btns{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.sp{flex:1}
+.btn{min-height:44px;padding:8px 22px;border-radius:999px;border:0;background:var(--btnbg);color:#FFF8EC;font-weight:700;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--btnbg) 85%,#000)}.btn:disabled{opacity:.6;cursor:wait}
+.ghost{min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:transparent;box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;font-weight:500}
+.ghost:hover{background:var(--snow)}
+.danger{color:#B3261E}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--pine);color:var(--cream);border-radius:999px;padding:8px 8px 8px 20px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
+[hidden]{display:none!important}
+.toast button{white-space:nowrap;border:0;border-radius:999px;background:var(--gold);color:#1E3A2E;font-weight:700;min-height:38px;padding:4px 14px;cursor:pointer}
+.ro{margin:30px 0 0;color:var(--soft);font-size:.95rem}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-weight:500;font-size:.98rem;padding:0;margin-bottom:8px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{position:relative;width:44px;height:44px}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw span{display:block;width:44px;height:44px;border-radius:50%;background:var(--s);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);transition:transform .15s}
+.sw input:hover:not(:disabled)+span{transform:scale(1.08)}
+.sw input:checked+span{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--s)}
+.sw input:focus-visible+span{outline:3px solid var(--gold);outline-offset:7px}
+.sw input:disabled{cursor:not-allowed}
+.sw input:disabled+span{opacity:.35;background:repeating-linear-gradient(45deg,var(--s) 0 5px,transparent 5px 9px);box-shadow:inset 0 0 0 2px var(--s)}
+.swinfo{margin:0;font-size:.92rem;color:var(--soft)}
+.thumb,.ph{grid-column:1;grid-row:1 / span 2;width:56px;height:56px;border-radius:12px;border:0;padding:0;background:var(--snow);overflow:hidden;margin-top:2px}
+.thumb{cursor:zoom-in}
+.ph{display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.ph svg{width:28px;height:28px;opacity:.9}
+.thumb img,.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.lbl{display:grid;gap:6px;font-weight:500;font-size:.98rem}
+.photo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.photo .pv{width:72px;height:72px;border-radius:12px;overflow:hidden;flex:none}
+.filebtn{display:inline-flex;align-items:center;font-weight:500}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.hint{margin:0;font-size:.9rem;color:var(--soft);font-weight:400}
+#dimg{width:min(560px,calc(100vw - 24px));border-top-color:var(--gold)}
+#dimg .in{padding:14px;display:grid;gap:12px}
+#dimg img{display:block;width:100%;height:auto;border-radius:14px}
+#dimg p{margin:0;font-weight:700;padding:0 4px}
+@media(max-width:600px){.gift{display:none}.board{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:1fr}.col{--r:0deg!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="in">
+    <div><h1>Cadeaulijstjes</h1><p>Zet je wensen op je lijstje, <b>de elfjes lezen al mee!</b> Een hartje erbij? Dan weet de Kerstman wat je echt graag wil.</p>
+      <div class="themes" id="themes" role="group" aria-label="Kies je kerstsfeer"><span>Jouw sfeer:</span></div></div>
+    <svg class="gift" viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse cx="60" cy="111" rx="42" ry="6" fill="#000" opacity=".22"/>
+      <rect x="18" y="50" width="84" height="58" rx="6" style="fill:var(--gb)"/>
+      <rect x="18" y="50" width="84" height="10" style="fill:var(--gs)"/>
+      <rect x="12" y="38" width="96" height="18" rx="5" style="fill:var(--gl)"/>
+      <rect x="53" y="38" width="14" height="70" style="fill:var(--gr)"/>
+      <path d="M60 38c-8-18-30-22-30-8 0 9 18 9 30 8zM60 38c8-18 30-22 30-8 0 9-18 9-30 8z" style="fill:var(--gr)"/>
+      <circle cx="60" cy="37" r="6" style="fill:var(--gk)"/>
+      <path d="M22 43h26" stroke="#fff" stroke-width="2.5" opacity=".45" stroke-linecap="round"/>
+      <path d="M88 30c6-4 12-2 14 3-6 0-9 2-12 6-1-4-2-6-2-9zM88 30c-2-7 1-12 6-13-1 6 0 9 3 13-4 0-6 0-9 0z" fill="#2F6B4F"/>
+      <circle cx="89" cy="31" r="3.4" fill="#C8392B"/><circle cx="94" cy="34" r="3" fill="#C8392B"/>
+    </svg>
+  </div>
+</header>
+<main>
+  <p class="status" id="status" role="status">Lijstjes laden…</p>
+  <div class="board" id="board"></div>
+  <p class="ro" id="ro" hidden>Je kan deze lijstjes bekijken, maar niet aanpassen.</p>
+</main>
+
+<dialog id="dw"><form id="fw" novalidate>
+  <h3 id="dwTitle">Nieuwe wens</h3>
+  <label>Voor wie<select id="fPerson"></select></label>
+  <label>Wat<input id="fTitle" maxlength="120" placeholder="Bv. een wollen sjaal" autocomplete="off"></label>
+  <label>Link naar webshop<input id="fUrl" inputmode="url" placeholder="https://www.…" autocomplete="off"></label>
+  <div class="two">
+    <label>Prijsindicatie<input id="fPrice" maxlength="30" placeholder="± €25" autocomplete="off"></label>
+    <label class="chk"><input type="checkbox" id="fPrio">Wil ik echt graag</label>
+  </div>
+  <label>Notitie<textarea id="fNote" rows="3" maxlength="500" placeholder="Maat, kleur, of iets gelijkaardigs mag ook"></textarea></label>
+  <div class="lbl">Foto
+    <div class="photo">
+      <div class="pv" id="fPv" hidden><img id="fImg" alt="Gekozen foto"></div>
+      <label class="ghost filebtn" id="fPick">Foto kiezen<input type="file" id="fFile" accept="image/*"></label>
+      <button type="button" class="ghost" id="fImgDel" hidden>Foto weghalen</button>
+    </div>
+    <p class="hint" id="fImgHint">Bv. een foto uit de webshop of uit je galerij.</p>
+  </div>
+  <p class="err" id="fErr" hidden></p>
+  <div class="btns"><button type="button" class="ghost danger" id="fDel" hidden>Verwijderen</button><span class="sp"></span><button type="button" class="ghost" id="fCancel">Annuleren</button><button type="submit" class="btn" id="fSave">Bewaren</button></div>
+</form></dialog>
+
+<dialog id="dp"><form id="fp" novalidate>
+  <h3 id="dpTitle">Persoon toevoegen</h3>
+  <label>Naam<input id="pName" maxlength="40" autocomplete="off"></label>
+  <fieldset><legend>Jouw kleur</legend><div class="swatches" id="pSw"></div><p class="swinfo" id="pSwInfo"></p></fieldset>
+  <p class="err" id="pErr" hidden></p>
+  <div class="btns"><button type="button" class="ghost danger" id="pDel" hidden>Verwijderen</button><span class="sp"></span><button type="button" class="ghost" id="pCancel">Annuleren</button><button type="submit" class="btn" id="pSave">Bewaren</button></div>
+</form></dialog>
+
+<dialog id="dimg"><div class="in"><img id="bigImg" alt=""><p id="bigCap"></p><div class="btns"><span class="sp"></span><button type="button" class="btn" id="bigClose">Sluiten</button></div></div></dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo" type="button">Ongedaan maken</button></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* icoontjes per soort cadeau, gekozen op basis van de naam van de wens */
+const ICONS={
+  gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z"/>',
+  ticket:'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M15 7v2M15 11v2M15 15v2"/>',
+  vliegtuig:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  trein:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="13.5" r=".9"/><circle cx="15" cy="13.5" r=".9"/>',
+  reis:'<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M9 11v5M15 11v5"/>',
+  auto:'<path d="M5 16.5H3v-4.5l2.2-5h11.6l3.2 5h1v4.5h-2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M9.5 16.5h5M4 12h16"/>',
+  spa:'<path d="M12 20c-4 0-8-2-9-6 3-.5 6 .5 9 3 3-2.5 6-3.5 9-3-1 4-5 6-9 6z"/><path d="M12 17c-2-2-2.5-6 0-10 2.5 4 2 8 0 10z"/>',
+  restaurant:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/>',
+  foto:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  kalender:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M7.5 14h2M14.5 14h2M7.5 17.5h2"/>',
+  pen:'<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/>',
+  creatief:'<path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-2 0-1.5-1-2-1-3s.8-1.5 2-1.5h2A4 4 0 0 0 21 11c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  wol:'<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5c4 2 7.5 7 8.5 12.5M10.5 4.2c3 3 5.8 8 5.8 13.5M4.3 13.5c3-1 8 1 11 6"/>',
+  koptelefoon:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/>',
+  microfoon:'<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  gitaar:'<path d="m14 10 6-6M18 3l3 3"/><path d="M11.5 8.5c-1-.6-2.6-.5-3.5.5-.7.7-.8 1.6-.7 2.4-1.2 0-2.4.3-3.2 1.1-1.8 1.8-1.4 5.1.8 7.3s5.5 2.6 7.3.8c.8-.8 1.1-2 1.1-3.2.8.1 1.7 0 2.4-.7 1-1 1.1-2.5.5-3.5z"/><circle cx="10" cy="14" r="1.5"/>',
+  muziek:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  tv:'<rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="m16.5 3-4.5 4-4.5-4"/>',
+  game:'<path d="M7 8h10a4 4 0 0 1 4 4l.5 4a2.5 2.5 0 0 1-4.5 1.5L15 15H9l-2 2.5A2.5 2.5 0 0 1 2.5 16L3 12a4 4 0 0 1 4-4z"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16" cy="11" r=".9"/><circle cx="17.8" cy="13" r=".9"/>',
+  spel:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8.5" cy="15.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/>',
+  horloge:'<circle cx="12" cy="12" r="5"/><path d="M12 10v2l1.5 1M9 7.5 9.5 3h5l.5 4.5M9 16.5l.5 4.5h5l.5-4.5"/>',
+  boek:'<path d="M3 5.5c2.5-1 5.5-1 9 1 3.5-2 6.5-2 9-1V19c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z"/><path d="M12 6.5V20"/>',
+  gsm:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  laptop:'<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M3 19h18l-2-4H5z"/>',
+  camera:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  bril:'<circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M14 15a2 2 0 0 0-4 0M2.5 13 5 7c.7-1.3 1.4-2 3-2M21.5 13 19 7c-.7-1.3-1.5-2-3-2"/>',
+  muts:'<path d="M5 16h14v4H5z"/><path d="M6 16c0-5 2.5-8.5 6-8.5s6 3.5 6 8.5"/><circle cx="12" cy="5" r="1.8"/>',
+  want:'<path d="M8 21h8v-3.5l1.8-6c.4-1.5-1.5-2.6-2.6-1.3L14 12V6.5a3 3 0 0 0-6 0z"/><path d="M8 17.5h8"/>',
+  sjaal:'<path d="M5.5 4c2 2.2 11 2.2 13 0"/><path d="M5.5 4c-.8 3.2 1 5.8 4 6.8h5c3-1 4.8-3.6 4-6.8"/><path d="M9.5 10.8 8 18.5h3.2l1-7.7M13.5 10.8l1.2 6.7h3.2l-1.8-6.7"/><path d="M8.6 18.5v2.5M10.4 18.5v2.5M15.3 17.5v2.5M17.1 17.5v2.5"/>',
+  sok:'<path d="M9 3h6v9.5l-5 6.3c-1.4 1.7-4.4.7-4.4-1.6 0-.8.3-1.5 1-2.1L9 13z"/><path d="M9 6h6"/>',
+  schoen:'<path d="M3 16v-4.5l5-.5 3-4 2.2 1-1 3 7 2c1.1.3 2.8 1.2 2.8 3V16z"/><path d="M3 16v2.5h18V16"/>',
+  trui:'<path d="M8 4 3 7l2 4.5 2-1V20h10v-9.5l2 1L21 7l-5-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4z"/>',
+  paraplu:'<path d="M22 12a10 10 0 0 0-20 0z"/><path d="M12 12v7a2 2 0 0 0 4 0M12 2v1"/>',
+  juweel:'<circle cx="12" cy="15" r="5.5"/><path d="M9.5 6l1-2h3l1 2L12 9.5z"/>',
+  sleutel:'<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16 7l2.5 2.5M18.5 4.5 21 7"/>',
+  tas:'<path d="M5 8h14l-1 13H6z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
+  verzorging:'<rect x="7" y="9" width="10" height="12" rx="2"/><path d="M10 9V6h4v3M9 3h6v3H9zM10 14h4"/>',
+  kaars:'<rect x="9" y="10" width="6" height="11" rx="1"/><path d="M12 10V8.5"/><path d="M12 3c1.6 1.8 1.6 3.2 0 4.5-1.6-1.3-1.6-2.7 0-4.5z"/>',
+  lamp:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1v1h5v-1c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  kussen:'<path d="M5 6c3 1 11 1 14 0 1 4 1 8 0 12-3-1-11-1-14 0-1-4-1-8 0-12z"/><path d="M9 10.5c2 .6 4 .6 6 0"/>',
+  fiets:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l3 7M8.5 6.5h3M15 9l-1-3h2"/>',
+  tent:'<path d="M3.5 21 14 3M20.5 21 10 3M15.5 21 12 15l-3.5 6M2 21h20"/>',
+  berg:'<path d="m8 3 4 8 5-5 5 15H2z"/>',
+  zwemmen:'<path d="M2 7c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12.5c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+  winter:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 4 12 6.5 14.5 4M9.5 20l2.5-2.5 2.5 2.5M4 10.3l3.4-.9-.9-3.4M20 13.7l-3.4.9.9 3.4M4 13.7l3.4.9-.9 3.4M20 10.3l-3.4-.9.9-3.4"/>',
+  bal:'<circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.6h-5L8 10.4z"/><path d="M12 7.5V3.2M16 10.4l4.1-1.4M14.5 15l2.6 3.5M9.5 15l-2.6 3.5M8 10.4 3.9 9"/>',
+  tennis:'<ellipse cx="14.5" cy="9.5" rx="5.5" ry="6.5" transform="rotate(45 14.5 9.5)"/><path d="M10 14 3.5 20.5M11.5 7.5l5 5M10.5 10.5l3 3M14 5.5l4.5 4.5"/>',
+  sport:'<path d="M3 10v4M6 7.5v9M18 7.5v9M21 10v4M6 12h12"/>',
+  gereedschap:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+  brief:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  geld:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  mok:'<path d="M5 8h11v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c0 1 1 1 1 2M11.5 3.5c0 1 1 1 1 2"/>',
+  wijn:'<path d="M8 3h8v4a4 4 0 0 1-8 0z"/><path d="M12 11v9M8.5 20h7"/>',
+  keuken:'<circle cx="10" cy="13" r="6"/><path d="M16 13h6"/><path d="M8 11.5c.8-.8 2-.8 2.8 0"/>',
+  taart:'<path d="M4 21h16v-8H4z"/><path d="M4 16.5c2 1 4 1 5.3 0s3.4-1 5.3 0 4 1 5.4 0"/><path d="M8 13v-3M12 13v-3M16 13v-3M8 7v.5M12 7v.5M16 7v.5"/>',
+  snoep:'<path d="M8 21V9a4 4 0 0 1 8 0v2"/><path d="M8 13.5l3-2M8 18l3-2M9.2 6.3l2.6 2.3M15.2 5.4l-1.4 3"/>',
+  dier:'<circle cx="6.5" cy="10.5" r="1.7"/><circle cx="10" cy="6.5" r="1.7"/><circle cx="14" cy="6.5" r="1.7"/><circle cx="17.5" cy="10.5" r="1.7"/><path d="M12 11c-3 0-5.5 4-5.5 6.5 0 2 2 2.5 3 2 1-.4 1.6-.7 2.5-.7s1.5.3 2.5.7c1 .5 3 0 3-2C17.5 15 15 11 12 11z"/>',
+  paard:'<path d="M7 20H4.5C4 16 3.5 13 5 9a7 7 0 0 1 14 0c1.5 4 1 7 .5 11H17l.5-6c.3-3-2-5-5.5-5s-5.8 2-5.5 5z"/>',
+  vis:'<path d="M3 12c3-4 8-6 13-3l4-3v12l-4-3c-5 3-10 1-13-3z"/><circle cx="8" cy="11" r=".9"/>',
+  blokken:'<rect x="3" y="10" width="18" height="10" rx="1"/><path d="M6 10V7.5h4V10M14 10V7.5h4V10"/>',
+  speelgoed:'<circle cx="12" cy="14" r="6"/><circle cx="7" cy="7.5" r="2.3"/><circle cx="17" cy="7.5" r="2.3"/><path d="M10.5 15.5c1 .8 2 .8 3 0"/><circle cx="10" cy="12" r=".5"/><circle cx="14" cy="12" r=".5"/>',
+  bloemen:'<path d="M12 21v-9"/><path d="M7.5 4 9.8 6 12 3l2.2 3 2.3-2v4a4.5 4.5 0 0 1-9 0z"/><path d="M12 17c-2-2-4.5-2-6-1 1.5 2 4 2.5 6 1zM12 18.5c2-2 4.5-2 6-1-1.5 2-4 2.5-6 1z"/>',
+  plant:'<path d="M7 14h10l-1.5 7h-7z"/><path d="M12 14V9.5"/><path d="M12 10.5c-3 0-5-2-5-5 3 0 5 2 5 5zM12 9.5c0-3 2-5 5-5 0 3-2 5-5 5z"/>',
+  kerstbal:'<circle cx="12" cy="14" r="7"/><path d="M10 7V5h4v2M12 5V3.5"/><path d="M5.5 12.5c2 1.5 11 1.5 13 0"/>',
+  kerst:'<path d="M12 3l4 6h-2.5l3.5 5h-2.5l3.5 5H6l3.5-5H7l3.5-5H8z"/><path d="M12 19v2"/>',
+  huis:'<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>'
+};
+/* volgorde telt: het eerste icoon met een passend woord wint. "=woord" betekent: alleen als los woord */
+const ICON_RULES=[
+  ['vliegtuig',['vliegtuig','=vlucht','vliegticket','vliegreis','=vliegen']],
+  ['trein',['trein','=nmbs','=thalys','=eurostar']],
+  ['ticket',['=bon','bonnen','cadeaubon','waardebon','boekenbon','geschenkbon','tegoedbon','giftcard','cadeaukaart','ticket','concert','voorstelling','bioscoop','=film','films','festival','abonnement','pretpark','escape','=dvd','netflix','streaming','musical','theater','=museum','=expo','tentoonstelling','=zoo','dierentuin','workshop']],
+  ['spa',['=spa','wellness','massage','sauna','bubbelbad','hamam','mindfulness','meditatie']],
+  ['restaurant',['restaurant','etentje','=diner','=brunch','ontbijt','=sushi','=pizza','afhaal','foodtruck','=lunch','=tapas']],
+  ['reis',['reis','citytrip','koffer','hotel','weekendje','overnachting','vakantie']],
+  ['foto',['fotoalbum','fotoboek','fotolijst','=foto','fotos','afdruk','schilderij','=print','prints','=kunst','kunstwerk','poster','=kader','=lijst']],
+  ['kalender',['=agenda','agendas','kalender','planner','bullet journal','=journal']],
+  ['pen',['=pen','pennen','balpen','vulpen','=stylo','fineliner','vulpotlood']],
+  ['creatief',['tekenboek','schetsboek','kleurboek','verf','stiften','potlood','potloden','schets','tekenen','canvas','penseel','=klei','keramiek','boetseer','naaimachine','naaien','borduur','=stof','stoffen','knutsel','=lijm','washi','sticker','markers','kalligrafie','=ezel','aquarel','diamond painting','=quilling']],
+  ['wol',['=wol','breien','breinaald','haken','haaknaald','=garen','breiwol']],
+  ['microfoon',['microfoon','karaoke','=podcast','=micro']],
+  ['koptelefoon',['koptelefoon','hoofdtelefoon','oortjes','oordopjes','airpods','headset','speaker','luidspreker','=jbl','boxje','=sonos']],
+  ['gitaar',['gitaar','ukelele','=bas','basgitaar','plectrum','snaren']],
+  ['muziek',['=cd','=cds','vinyl','platenspeler','=lp','muziek','piano','keyboard','=plaat','spotify','drumstel','viool','fluit','metronoom']],
+  ['tv',['=tv','televisie','beamer','projector','chromecast','apple tv','=scherm']],
+  ['game',['game','playstation','=ps5','=ps4','xbox','nintendo','=switch','controller','gamepad','=wii','=vr','vr-bril','steam']],
+  ['spel',['bordspel','gezelschapsspel','kaartspel','puzzel','=spel','spelletje','dobbelsteen','=uno','monopoly','rummikub','=schaak','kwartet','=catan','=dixit','=quiz']],
+  ['horloge',['horloge','smartwatch','=klok','wekker']],
+  ['boek',['boek','roman','=strip','strips','=manga','e-reader','=kindle','=lezen','dichtbundel','tijdschrift','magazine','=atlas','luisterboek','=kobo','leesvoer']],
+  ['gsm',['=gsm','smartphone','iphone','telefoon','tablet','=ipad','oplader','powerbank','hoesje','gsmhoes','simkaart']],
+  ['laptop',['laptop','computer','=pc','toetsenbord','=muis','monitor','=usb','harde schijf','webcam','printer']],
+  ['camera',['camera','fototoestel','polaroid','instax','=lens','gopro','statief','verrekijker']],
+  ['zwemmen',['zwem','=snorkel','duikbril','surf','=sup','paddle','=duiken']],
+  ['winter',['=ski','skis','skien','snowboard','schaats','=slee','skibril','skihelm','langlauf','sneeuw']],
+  ['bril',['=bril','zonnebril','leesbril','=brillen','=lenzen']],
+  ['muts',['muts','beanie','bonnet','=pet','=hoed','oorwarmer','petje']],
+  ['want',['handschoen','=wanten','=want','=moffen']],
+  ['sjaal',['sjaal','omslagdoek','=col','nekwarmer','=stola']],
+  ['sok',['=sok','sokken','kousen','=kous','panty']],
+  ['schoen',['schoen','sneaker','laars','laarzen','botten','pantoffel','sloffen','=slof','slipper','sandaal','sandalen','=crocs','=vans']],
+  ['trui',['trui','hoodie','sweater','=vest','vestje','bodywarmer','shirt','blouse','hemd','broek','jeans','=jas','jasje','winterjas','regenjas','jurk','=rok','rokje','pyjama','kleding','kleren','=top','topje','legging','badpak','bikini','ondergoed','=beha','=bh','kostuum','=das','onesie','badjas','ochtendjas']],
+  ['paraplu',['paraplu','regenponcho']],
+  ['juweel',['ketting','armband','oorbel','=ring','ringetje','oorring','juweel','juwelen','sieraad','sieraden','=hanger','broche','haarspeld','haarclip']],
+  ['sleutel',['sleutelhanger','=sleutel']],
+  ['tas',['rugzak','handtas','schoudertas','=tas','tasje','=tassen','portemonnee','portefeuille','=etui','pennenzak','toilettas','sporttas','heuptas','shopper']],
+  ['verzorging',['parfum','eau de','make-up','makeup','lippenstift','mascara','=creme','handcreme','dagcreme','bodylotion','lotion','shampoo','nagellak','=zeep','douchegel','badbruis','skincare','verzorging','gezichtsmasker','=serum','haarborstel','=fohn','stijltang','krultang','scheerapparaat','tandenborstel','badzout','massageolie','=olie','geurtje','deodorant','=deo']],
+  ['kaars',['kaars','waxmelt','theelicht','lantaarn']],
+  ['lamp',['lamp','=led','ledstrip','peertje']],
+  ['kussen',['kussen','plaid','deken','dekentje','dekbed','beddengoed','slaapmasker','kruik','=hoeslaken','=laken']],
+  ['fiets',['fiets','=helm','gravel','mountainbike','=mtb','zadel','=bidon','fietspomp','=bel']],
+  ['tent',['=tent','kamperen','kampeer','slaapzak','=camping','hangmat']],
+  ['berg',['wandel','hiking','trekking','=berg','bergen','klimmen','klimzaal','boulder']],
+  ['bal',['voetbal','basketbal','volleybal','=bal','handbal','rugby','=ballen']],
+  ['tennis',['tennis','padel','badminton','racket','squash','pingpong','tafeltennis']],
+  ['sport',['sport','fitness','dumbbell','halter','gewicht','yoga','loopband','skate','=turnpak','danspak','hardloop','=lopen','springtouw','weerstandsband','=gym','kettlebell','boks']],
+  ['gereedschap',['gereedschap','=hamer','boormachine','=boor','schroevendraaier','=tang','=zaag','waterpas','klusje','=bits','multitool','zakmes']],
+  ['brief',['wenskaart','=kaartje','postkaart','briefpapier','=brief','brieven','enveloppe','postzegel']],
+  ['wijn',['wijn','=bier','biertje','=gin','champagne','=cava','prosecco','whisky','=rum','=fles','likeur','cocktail','=port','jenever']],
+  ['mok',['=mok','mokken','beker','=kop','kopje','=thee','theetje','koffie','theepot','espresso','thermos','drinkfles','waterfles']],
+  ['keuken',['koekenpan','=pan','pannen','kookpot','=wok','keuken','bakvorm','mixer','blender','airfryer','=mes','messen','snijplank','servies','=bord','borden','bestek','=glas','glazen','barbecue','=bbq','oven','wafelijzer','raclette','fondue','gourmet','schort','kookgerei','=pot','vergiet','rasp']],
+  ['taart',['=taart','taartje','gebak','cupcake','=cake','=bakken','pannenkoek','wafels','=donut','donuts']],
+  ['snoep',['chocola','choco','snoep','=koek','koekjes','pralines','bonbon','marsepein','speculaas','=noga','zuurstok','lekkers','=chips','nougat','=drop','=fudge','=ijs','ijsje']],
+  ['paard',['=paard','paarden','paardrijden','=pony','manege','ruitersport']],
+  ['vis',['vissen','hengel','=vis','aquarium','visgerei']],
+  ['dier',['=kat','katten','kattenbak','=hond','honden','huisdier','=kip','kippen','kippenhok','konijn','cavia','krabpaal','voederbak','halsband','=riem','hondenmand','kattenmand','vogelhuisje','vogels','hamster']],
+  ['auto',['=auto','autootje','rijles','=wagen','carwash','autostoel','racebaan']],
+  ['blokken',['lego','duplo','blokken','bouwdoos','bouwpakket','modelbouw','=knex']],
+  ['speelgoed',['knuffel','speelgoed','=pop','poppen','playmobil','=drone','barbie','=beer','beertje']],
+  ['bloemen',['bloem','boeket','=rozen','=roos','tulp','=pioen']],
+  ['plant',['plant','cactus','=tuin','tuinieren','zaden','=boom','boompje','bonsai','orchidee','vetplant','moestuin','gieter','tuinhandschoen','snoeischaar']],
+  ['geld',['=geld','centjes','spaarpot','=cash','=zakgeld','bijdrage','spaarrekening','=euro']],
+  ['kerstbal',['kerstbal','kerstballen','=piek','=ornament']],
+  ['kerst',['kerst','versiering','decoratie','lichtjes','lichtslinger','=slinger','sneeuwbol']],
+  ['huis',['deurworst','tochtrol','=vaas','spiegel','tapijt','handdoek','interieur','=mand','opbergdoos','=rek','deurmat','wandrek','=huis']]
+];
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/['’]/g,'');
+const ICON_RE=ICON_RULES.map(([k,words])=>[k,words.map(w=>w.startsWith('=')?new RegExp('(^|[^a-z0-9])'+norm(w.slice(1)).replace(/[.*+?^${}()|[\]\\-]/g,'\\$&')+'($|[^a-z0-9])'):norm(w))]);
+function iconKey(w){
+  for(const text of [w.title,w.note]){
+    const t=norm(text);if(!t)continue;
+    for(const [k,tests] of ICON_RE)for(const x of tests)if(typeof x==='string'?t.includes(x):x.test(t))return k;
+  }
+  return 'gift';
+}
+const iconSvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.gift}</svg>`;
+const COLORS=[{k:'rood',n:'kerstrood',h:'#C8392B'},{k:'den',n:'dennengroen',h:'#2F6B4F'},{k:'goud',n:'goud',h:'#B97C10'},{k:'bes',n:'hulstbes',h:'#B8486F'},{k:'ijs',n:'ijsblauw',h:'#3F7FA6'},{k:'peperkoek',n:'peperkoek',h:'#7A5C3E'},
+  {k:'pruim',n:'pruim',h:'#7B3F7A'},{k:'zee',n:'zeegroen',h:'#1F7A7A'},{k:'mandarijn',n:'mandarijn',h:'#C8571E'},{k:'nacht',n:'nachtblauw',h:'#3D4F8F'},{k:'mos',n:'mos',h:'#5E7D2A'},{k:'wijn',n:'glühwein',h:'#8E2A3F'}];
+const COLOR=Object.fromEntries(COLORS.map(c=>[c.k,c]));
+/* elke persoon een unieke kleur; wie (nog) geen geldige kleur heeft, krijgt de eerste vrije */
+function colorMap(){const ps=sortedPeople(),stored=new Set(ps.map(p=>p.color).filter(k=>COLOR[k])),seen=new Set(),m={};
+  for(const p of ps){let k=p.color;if(!COLOR[k]||seen.has(k))k=(COLORS.find(c=>!stored.has(c.k)&&!seen.has(c.k))||COLORS.find(c=>!seen.has(c.k))||COLORS[0]).k;seen.add(k);m[p.id]=k}return m}
+const validPhoto=p=>typeof p==='string'&&p.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p);
+const THEMES=[{k:'dennenbos',n:'Dennenbos',d:'#1E4A38',b:['#E84A3C','#E9B44C','#FFF4D6','#5FB58A','#E36FA0','#6FB2E0']},
+  {k:'zuurstok',n:'Zuurstok',d:'repeating-linear-gradient(135deg,#C8392B 0 5px,#FFF8EC 5px 10px)',b:['#FFF8EC','#7FD1A3','#FFD166']},
+  {k:'sneeuwnacht',n:'Sneeuwnacht',d:'#1C2A4A',b:['#DCEBFA','#A9D6F5','#FFFFFF','#8FB8E8']},
+  {k:'gluhwein',n:'Glühwein',d:'#5E1A2B',b:['#FFD98A','#E9B44C','#FFF1C9']},
+  {k:'hygge',n:'Hygge',d:'#E6D5BE',b:['#FFE8B0','#FFD47A','#FFF4D6','#F6B26B']}];
+let theme=THEMES[0];
+const HEART='<svg class="heart" viewBox="0 0 24 24" role="img" aria-label="Wil ik echt graag"><path fill="currentColor" d="M12 21s-7.5-4.6-10-9.3C.3 8.2 2.3 4 6.3 4c2.3 0 3.9 1.3 5.7 3.3C13.8 5.3 15.4 4 17.7 4c4 0 6 4.2 4.3 7.7C19.5 16.4 12 21 12 21z"/></svg>';
+const GIFT='<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.5S10 7 12 7zM12 7c2-4 6-4 6-1.5S14 7 12 7z"/></svg>';
+const PEN='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
+let api=null,people=[],wishes=[],canWrite=false,loaded=false,editing=null,editingP=null,undoData=null,toastT=0;
+const status=$('#status'),board=$('#board');
+const setStatus=t=>{status.textContent=t;status.hidden=!t};
+
+/* decor: lichtjes en sneeuw */
+const lights=$('#lights');
+let drawnFor='';
+function drawLights(){const n=Math.ceil(lights.clientWidth/48)+1,key=theme.k+n;if(drawnFor===key)return;drawnFor=key;
+  lights.innerHTML=Array.from({length:n},(_,i)=>`<span style="--b:${theme.b[i%theme.b.length]}"></span>`).join('')}
+new ResizeObserver(drawLights).observe(lights);
+/* kerstsfeer: elke kijker kiest zelf, bewaard op dit toestel */
+const themesEl=$('#themes');
+themesEl.insertAdjacentHTML('beforeend',THEMES.map(t=>`<button type="button" data-k="${t.k}" aria-pressed="false"><i style="--d:${t.d}"></i>${t.n}</button>`).join(''));
+function setTheme(k,save){theme=THEMES.find(t=>t.k===k)||THEMES[0];document.documentElement.dataset.kerst=theme.k;
+  for(const b of themesEl.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.k===theme.k));
+  drawLights();if(save){try{localStorage.setItem('kerstsfeer',theme.k)}catch(e){}}}
+let savedTheme='';try{savedTheme=localStorage.getItem('kerstsfeer')||''}catch(e){}
+setTheme(savedTheme,false);
+themesEl.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)setTheme(b.dataset.k,true)});
+$('#snow').innerHTML=Array.from({length:34},()=>{const s=(2+Math.random()*4).toFixed(1);
+  return `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s}px;height:${s}px;--dx:${(Math.random()*40-20).toFixed(0)}px;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:-${(Math.random()*14).toFixed(1)}s;top:${(Math.random()*100).toFixed(0)}%"></i>`}).join('');
+
+function normUrl(raw){let u=raw.trim();if(!u)return '';if(/^http:\/\//i.test(u))u='https://'+u.slice(7);if(!/^https:\/\//i.test(u))u='https://'+u.replace(/^\/+/,'');
+  try{const x=new URL(u);return x.hostname.includes('.')?x.href:null}catch(e){return null}}
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'webshop'}};
+const errMsg=e=>{const c=e&&e.code,m=String(e&&e.message||'');
+  if(c==='quota_exceeded')return 'De lijst is vol: verwijder eerst enkele oude wensen.';
+  if(c==='invalid_argument')return 'Je kan deze lijst niet aanpassen.';
+  if(/^Fout: /.test(m))return m.slice(6);
+  return 'Bewaren lukte niet. Probeer het zo meteen opnieuw.'};
+const sortedPeople=()=>[...people].sort((a,b)=>(a.order??0)-(b.order??0)||String(a.name).localeCompare(String(b.name)));
+
+function wishHtml(w){
+  const u=typeof w.url==='string'&&w.url.startsWith('https://')?w.url:'';
+  const t=u?`<a class="wt" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a>`:`<span class="wt">${esc(w.title)}</span>`;
+  const img=validPhoto(w.photo);
+  const pic=img?`<button class="thumb" type="button" data-photo="${esc(w.id)}" aria-label="Foto van ${esc(w.title)} vergroten"><img src="${esc(w.photo)}" alt=""></button>`:`<span class="ph" aria-hidden="true">${iconSvg(iconKey(w))}</span>`;
+  const mid=`<div class="wmid">${t}`+(w.note?`<p class="note">${esc(w.note)}</p>`:'')+(u?`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))} ↗</a>`:'')+`</div>`;
+  const top=(w.prio||w.price)?`<div class="wtop">${w.prio?HEART:''}${w.price?`<span class="price">${esc(w.price)}</span>`:''}</div>`:'';
+  const side=`<div class="wside">${top}${canWrite?`<button class="edit" type="button" data-edit="${esc(w.id)}" aria-label="${esc(w.title)} bewerken" title="Bewerken">${PEN}</button>`:''}</div>`;
+  return `<li class="wish">${pic}${mid}${side}</li>`;
+}
+function render(){
+  const ps=sortedPeople(),cm=colorMap();
+  board.innerHTML=ps.map(p=>{
+    const ws=wishes.filter(w=>w.person===p.id).sort((a,b)=>(b.prio?1:0)-(a.prio?1:0)||(a.created||0)-(b.created||0));
+    const n=String(p.name||'Naamloos');
+    return `<section class="col" style="--c:${COLOR[cm[p.id]].h}"><header class="ch"><span class="av" aria-hidden="true">${esc(n.trim().charAt(0).toUpperCase()||'?')}</span><div class="nm"><h2 title="${esc(n)}">${esc(n)}</h2><span class="cnt">${ws.length} ${ws.length===1?'wens':'wensen'}</span></div>`+
+      (canWrite?`<button class="icon" type="button" data-rename="${esc(p.id)}" aria-label="Naam van ${esc(n)} wijzigen">${PEN}</button>`:'')+`</header>`+
+      `<ul class="wl">${ws.map(wishHtml).join('')||'<li class="none">Nog geen wensen. Tijd om te dromen!</li>'}</ul>`+
+      (canWrite?`<button class="add" type="button" data-add="${esc(p.id)}">+ Wens toevoegen</button>`:'')+`</section>`;
+  }).join('')+(canWrite?`<button class="addp" type="button" id="addPerson">+ Persoon toevoegen</button>`:'');
+  if(!ps.length&&!canWrite&&loaded)board.innerHTML='<p class="none">Er hangen nog geen lijstjes aan de boom.</p>';
+  $('#ro').hidden=canWrite||!loaded;
+}
+function apply(d){if(!d)return;people=d.people||[];wishes=d.wishes||[];loaded=true;setStatus('');render()}
+
+/* adapters: Google Apps Script (link zonder account) of Claude-artifact */
+function gasAdapter(){
+  const run=(fn,...a)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a));
+  /* alleen een klein versienummer opvragen; de volledige lijst (met foto's) enkel als er iets veranderde */
+  let version=null;
+  const take=d=>{if(d){version=d.version;apply(d)}};
+  const refresh=()=>run('getData').then(take).catch(()=>{if(!loaded)setStatus('De lijstjes konden niet geladen worden. Herlaad de pagina.')});
+  const check=()=>{if(document.hidden)return;run('getVersion').then(v=>{if(v!==version)refresh()}).catch(()=>{})};
+  refresh();setInterval(check,15000);
+  document.addEventListener('visibilitychange',check);
+  canWrite=true;
+  return{saveWish:(id,b)=>run('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>run('deleteWish',id).then(take),
+    savePerson:(id,b)=>run('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>run('deletePerson',id).then(take)};
+}
+/* koppeling met de Google Sheet vanaf een eigen adres: zonder cookies, dus zonder last van Google-accounts */
+function apiAdapter(url){
+  const unwrap=r=>{if(!r||!r.ok)throw new Error((r&&r.error)||'Bewaren lukte niet.');return r.data};
+  const get=q=>fetch(url+'?api='+q+'&t='+Date.now(),{credentials:'omit',cache:'no-store'}).then(r=>r.json()).then(unwrap);
+  const post=(fn,arg)=>fetch(url,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,arg})}).then(r=>r.json()).then(unwrap);
+  let version=null,busyLoad=false;
+  const take=d=>{if(d){version=d.version;apply(d)}};
+  const refresh=()=>{if(busyLoad)return;busyLoad=true;get('data').then(take).catch(()=>{if(!loaded)setStatus('De lijstjes konden niet geladen worden. Controleer je internetverbinding en herlaad de pagina.')}).finally(()=>{busyLoad=false})};
+  const check=()=>{if(document.hidden)return;get('version').then(v=>{if(v!==version)refresh()}).catch(()=>{})};
+  refresh();setInterval(check,15000);
+  document.addEventListener('visibilitychange',check);
+  canWrite=true;
+  return{saveWish:(id,b)=>post('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>post('deleteWish',id).then(take),
+    savePerson:(id,b)=>post('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>post('deletePerson',id).then(take)};
+}
+async function dbAdapter(){
+  const db=await window.claude.use('db');
+  if(!db){setStatus('Meld je aan om de cadeaulijstjes te zien.');return null}
+  const user=await window.claude.use('user');let c=null;try{c=user?await user.can('data.write'):null}catch(e){}
+  canWrite=c!==false;let gotP=false,gotW=false;
+  const timer=setTimeout(()=>{if(!(gotP&&gotW))setStatus('De lijstjes zijn nog niet bereikbaar. Ze verschijnen vanzelf zodra het lukt.')},10000);
+  const onErr=()=>{clearTimeout(timer);setStatus('De lijstjes konden niet geladen worden. Herlaad de pagina later opnieuw.')};
+  const done=()=>{if(gotP&&gotW){clearTimeout(timer);loaded=true;setStatus('')}render()};
+  db.collection('people').onSnapshot(s=>{people=s.docs.map(d=>({id:d.id,...d.data()}));gotP=true;done()},onErr);
+  db.collection('wishes').onSnapshot(s=>{wishes=s.docs.map(d=>({id:d.id,...d.data()}));gotW=true;done()},onErr);
+  const guard=p=>p.catch(e=>{if(e&&e.code==='invalid_argument'){canWrite=false;render()}throw e});
+  return{saveWish:(id,b)=>guard(id?db.doc('wishes/'+id).set(b):db.collection('wishes').add(b)),deleteWish:id=>guard(db.doc('wishes/'+id).delete()),
+    savePerson:(id,b)=>guard(id?db.doc('people/'+id).update(b):db.collection('people').add(b)),deletePerson:id=>guard(db.doc('people/'+id).delete())};
+}
+
+async function busy(btn,fn){btn.disabled=true;try{await fn()}finally{btn.disabled=false}}
+
+/* wens */
+const dw=$('#dw'),fErr=$('#fErr');
+function openWish(w,personId){
+  editing=w||null;fErr.hidden=true;
+  $('#dwTitle').textContent=w?'Wens bewerken':'Nieuwe wens';
+  $('#fPerson').innerHTML=sortedPeople().map(p=>`<option value="${esc(p.id)}">${esc(p.name||'Naamloos')}</option>`).join('');
+  $('#fPerson').value=w?w.person:personId;
+  $('#fTitle').value=w?w.title||'':'';$('#fUrl').value=w?w.url||'':'';$('#fPrice').value=w?w.price||'':'';
+  $('#fNote').value=w?w.note||'':'';$('#fPrio').checked=!!(w&&w.prio);$('#fDel').hidden=!w;
+  setPhoto(w&&validPhoto(w.photo)?w.photo:'');$('#fImgHint').textContent='Bv. een foto uit de webshop of uit je galerij.';
+  dw.showModal();$('#fTitle').focus();
+}
+/* foto: op het toestel verkleinen tot een kleine jpeg */
+let fPhoto='';
+function setPhoto(p){fPhoto=p;$('#fPv').hidden=!p;$('#fImgDel').hidden=!p;if(p)$('#fImg').src=p;else $('#fImg').removeAttribute('src');
+  $('#fPick').firstChild.textContent=p?'Andere foto':'Foto kiezen'}
+const readUrl=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+async function toJpeg(file){
+  const img=await loadImg(await readUrl(file));
+  for(const max of [480,400,320,240]){
+    const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    for(const q of [.82,.7,.58]){const d=c.toDataURL('image/jpeg',q);if(d.length<45000)return d}
+  }
+  return null;
+}
+$('#fFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const hint=$('#fImgHint');hint.textContent='Foto verkleinen…';
+  try{if(!/^image\//.test(f.type))throw 0;const d=await toJpeg(f);if(!d)throw 0;setPhoto(d);hint.textContent='Foto klaar. Vergeet niet te bewaren.'}
+  catch(err){hint.textContent='Deze foto lukte niet. Probeer een andere (jpg of png).'}
+});
+$('#fImgDel').addEventListener('click',()=>{setPhoto('');$('#fImgHint').textContent='Foto weggehaald. Vergeet niet te bewaren.'});
+$('#fw').addEventListener('submit',e=>{
+  e.preventDefault();const title=$('#fTitle').value.trim();
+  if(!title){fErr.textContent='Vul in wat het cadeau is.';fErr.hidden=false;$('#fTitle').focus();return}
+  const url=normUrl($('#fUrl').value);
+  if(url===null){fErr.textContent='Die link lijkt niet te kloppen. Plak het volledige adres van de webshop.';fErr.hidden=false;$('#fUrl').focus();return}
+  const body={person:$('#fPerson').value,title,url,price:$('#fPrice').value.trim(),note:$('#fNote').value.trim(),prio:$('#fPrio').checked,photo:fPhoto,created:editing?editing.created||Date.now():Date.now()};
+  busy($('#fSave'),async()=>{try{await api.saveWish(editing?editing.id:'',body);dw.close()}catch(err){fErr.textContent=errMsg(err);fErr.hidden=false}});
+});
+$('#fCancel').addEventListener('click',()=>dw.close());
+$('#fDel').addEventListener('click',()=>{
+  if(!editing)return;const w=editing,{id,...data}=w;
+  busy($('#fDel'),async()=>{try{await api.deleteWish(id);dw.close();showToast(`“${w.title}” verwijderd`,{id,data})}catch(err){fErr.textContent=errMsg(err);fErr.hidden=false}});
+});
+
+/* persoon */
+const dp=$('#dp'),pErr=$('#pErr');
+function openPerson(p){
+  editingP=p||null;pErr.hidden=true;$('#dpTitle').textContent=p?'Naam wijzigen':'Persoon toevoegen';
+  $('#pName').value=p?p.name||'':'';$('#pSw').innerHTML='';
+  $('#pDel').hidden=!p||wishes.some(w=>w.person===p.id);
+  drawSw(p);dp.showModal();$('#pName').focus();
+}
+function drawSw(p){
+  const cm=colorMap(),owner={};for(const q of people)if(!p||q.id!==p.id)owner[cm[q.id]]=q.name||'iemand';
+  const prev=$('#pSw input:checked'),want=prev&&!owner[prev.value]?prev.value:(p?cm[p.id]:'');
+  const mine=want&&!owner[want]?want:(COLORS.find(c=>!owner[c.k])||{}).k;
+  $('#pSw').innerHTML=COLORS.map(c=>{const by=owner[c.k];
+    return `<label class="sw" style="--s:${c.h}" title="${esc(by?c.n+', gekozen door '+by:c.n)}"><input type="radio" name="kleur" value="${c.k}" aria-label="${esc(by?c.n+', al gekozen door '+by:c.n)}"${by?' disabled':''}${c.k===mine?' checked':''}><span></span></label>`}).join('');
+  swInfo();
+}
+function swInfo(){const r=$('#pSw input:checked');$('#pSwInfo').textContent=r?'Gekozen: '+COLOR[r.value].n+'. Doorstreepte kleuren zijn al bezet.':'Alle kleuren zijn al bezet.'}
+$('#pSw').addEventListener('change',swInfo);
+$('#fp').addEventListener('submit',e=>{
+  e.preventDefault();const name=$('#pName').value.trim();
+  if(!name){pErr.textContent='Vul een naam in.';pErr.hidden=false;return}
+  const r=$('#pSw input:checked');if(!r){pErr.textContent='Kies een kleur.';pErr.hidden=false;return}
+  const color=r.value,cm=colorMap();
+  if(people.some(q=>(!editingP||q.id!==editingP.id)&&cm[q.id]===color)){pErr.textContent='Die kleur is net gekozen door iemand anders. Kies een andere.';pErr.hidden=false;drawSw(editingP);return}
+  busy($('#pSave'),async()=>{try{
+    if(editingP){if(name!==editingP.name||color!==editingP.color)await api.savePerson(editingP.id,{name,color,order:editingP.order||0})}
+    else await api.savePerson('',{name,color,order:Math.max(0,...people.map(p=>p.order||0))+1});dp.close()}
+  catch(err){pErr.textContent=errMsg(err);pErr.hidden=false}});
+});
+$('#pCancel').addEventListener('click',()=>dp.close());
+$('#pDel').addEventListener('click',()=>{
+  if(!editingP)return;busy($('#pDel'),async()=>{try{await api.deletePerson(editingP.id);dp.close()}catch(err){pErr.textContent=errMsg(err);pErr.hidden=false}});
+});
+
+/* ongedaan maken */
+const toast=$('#toast');
+function showToast(text,data){undoData=data;$('#toastText').textContent=text;toast.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{toast.hidden=true;undoData=null},7000)}
+$('#toastUndo').addEventListener('click',async()=>{
+  const u=undoData;toast.hidden=true;undoData=null;if(!u)return;
+  try{await api.saveWish(u.id,u.data)}catch(err){setStatus(errMsg(err))}
+});
+
+board.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!canWrite||!api)return;
+  if(b.dataset.add)openWish(null,b.dataset.add);
+  else if(b.dataset.edit){const w=wishes.find(x=>x.id===b.dataset.edit);if(w)openWish(w)}
+  else if(b.dataset.rename){const p=people.find(x=>x.id===b.dataset.rename);if(p)openPerson(p)}
+  else if(b.id==='addPerson')openPerson(null);
+});
+/* foto groot bekijken (ook voor wie enkel kijkt) */
+board.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-photo]');if(!b)return;const w=wishes.find(x=>x.id===b.dataset.photo);if(!w||!validPhoto(w.photo))return;
+  $('#bigImg').src=w.photo;$('#bigImg').alt='Foto van '+w.title;$('#bigCap').textContent=w.title;$('#dimg').showModal();
+});
+$('#bigClose').addEventListener('click',()=>$('#dimg').close());
+$('#dimg').addEventListener('click',e=>{if(e.target===$('#dimg'))$('#dimg').close()});
+
+(async()=>{
+  const cfg=String(window.CADEAU_API||'').trim().replace(/[?#].*$/,'');
+  if(window.google&&google.script&&google.script.run)api=gasAdapter();
+  else if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(cfg))api=apiAdapter(cfg);
+  else if(window.claude&&window.claude.use)api=await dbAdapter();
+  else if(cfg||document.querySelector('script[src="config.js"]'))setStatus('De koppeling met de Google Sheet ontbreekt nog of klopt niet. Plak de link van de web-app (eindigt op /exec) in config.js.');
+  else setStatus('De lijstjes konden niet geladen worden.');
+})();
+}
+</script>
+</body>
+</html>
