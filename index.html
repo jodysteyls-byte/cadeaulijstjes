@@ -78,6 +78,8 @@ main{max-width:1240px;margin:0 auto;padding:clamp(34px,4vw,56px) max(5vw,16px) 6
 .wish:last-child{border-bottom:0}
 .wmid{grid-column:2;min-width:0}
 .wside{grid-column:3;display:flex;align-items:center;gap:2px}
+.wmid{min-width:7em}
+.buyrow{margin-top:6px}
 .wtop{display:flex;align-items:center;gap:6px}
 .heart{width:18px;height:18px;flex:none;color:var(--red)}
 .wt{display:block;font-weight:700;font-size:1.06rem;line-height:1.3;overflow-wrap:break-word;color:var(--ink)}
@@ -115,6 +117,20 @@ textarea{resize:vertical}
 [hidden]{display:none!important}
 .toast button{white-space:nowrap;border:0;border-radius:999px;background:var(--gold);color:#1E3A2E;font-weight:700;min-height:38px;padding:4px 14px;cursor:pointer}
 .ro{margin:30px 0 0;color:var(--soft);font-size:.95rem}
+.mebar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 6px;color:var(--soft);font-size:.98rem}
+.mebar b{color:var(--ink)}
+.linkbtn{border:0;background:transparent;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;cursor:pointer;padding:8px 4px;font-weight:500}
+.melist{display:grid;gap:10px}
+.mebtn{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px 8px 8px;border-radius:14px;border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--card));cursor:pointer;font-weight:700;font-size:1.08rem;text-align:left}
+.mebtn:hover{background:color-mix(in srgb,var(--c) 20%,var(--card))}
+.mebtn i{width:36px;height:36px;border-radius:50%;background:var(--c);color:#FFF8EC;display:grid;place-items:center;font-style:normal;font-family:var(--display);flex:none}
+#dme .in{padding:22px;display:grid;gap:14px}
+#dme p{margin:0;color:var(--soft)}
+.buy{border:0;cursor:pointer;min-height:32px;padding:3px 10px;border-radius:999px;font-size:.88rem;font-weight:700;white-space:nowrap;background:transparent;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line)}
+.buy:hover{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.buy[aria-pressed=true]{background:#2F6B4F;color:#FFF8EC;box-shadow:none}
+.wish.bought .ph,.wish.bought .thumb,.wish.bought .wt,.wish.bought .note,.wish.bought .shop,.wish.bought .wtop{opacity:.45}
+.wish.bought .wt{text-decoration:line-through;text-decoration-color:var(--soft);text-decoration-thickness:1.5px}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 legend{font-weight:500;font-size:.98rem;padding:0;margin-bottom:8px}
 .swatches{display:flex;flex-wrap:wrap;gap:10px}
@@ -168,6 +184,7 @@ legend{font-weight:500;font-size:.98rem;padding:0;margin-bottom:8px}
 </header>
 <main>
   <p class="status" id="status" role="status">Lijstjes laden…</p>
+  <p class="mebar" id="meBar" hidden></p>
   <div class="board" id="board"></div>
   <p class="ro" id="ro" hidden>Je kan deze lijstjes bekijken, maar niet aanpassen.</p>
 </main>
@@ -201,6 +218,8 @@ legend{font-weight:500;font-size:.98rem;padding:0;margin-bottom:8px}
   <p class="err" id="pErr" hidden></p>
   <div class="btns"><button type="button" class="ghost danger" id="pDel" hidden>Verwijderen</button><span class="sp"></span><button type="button" class="ghost" id="pCancel">Annuleren</button><button type="submit" class="btn" id="pSave">Bewaren</button></div>
 </form></dialog>
+
+<dialog id="dme"><div class="in"><h3>Wie ben jij?</h3><p>Zo zie je bij de anderen wat al gekocht is, en blijft je eigen lijstje een verrassing. Je kiest dit maar één keer op dit toestel.</p><div class="melist" id="meList"></div></div></dialog>
 
 <dialog id="dimg"><div class="in"><img id="bigImg" alt=""><p id="bigCap"></p><div class="btns"><span class="sp"></span><button type="button" class="btn" id="bigClose">Sluiten</button></div></div></dialog>
 
@@ -411,11 +430,28 @@ function wishHtml(w){
   const t=u?`<a class="wt" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a>`:`<span class="wt">${esc(w.title)}</span>`;
   const img=validPhoto(w.photo);
   const pic=img?`<button class="thumb" type="button" data-photo="${esc(w.id)}" aria-label="Foto van ${esc(w.title)} vergroten"><img src="${esc(w.photo)}" alt=""></button>`:`<span class="ph" aria-hidden="true">${iconSvg(iconKey(w))}</span>`;
-  const mid=`<div class="wmid">${t}`+(w.note?`<p class="note">${esc(w.note)}</p>`:'')+(u?`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))} ↗</a>`:'')+`</div>`;
   const top=(w.prio||w.price)?`<div class="wtop">${w.prio?HEART:''}${w.price?`<span class="price">${esc(w.price)}</span>`:''}</div>`:'';
+  const showBuy=me&&w.person!==me,isB=showBuy&&!!w.bought;
+  const buy=showBuy&&canWrite?`<button class="buy" type="button" data-buy="${esc(w.id)}" aria-pressed="${isB}" aria-label="${esc(w.title)}: ${isB?'gekocht, klik om het vinkje weg te halen':'markeren als gekocht'}">${isB?'✓ Gekocht':'Gekocht?'}</button>`:(isB?'<span class="buy" aria-pressed="true">✓ Gekocht</span>':'');
+  const mid=`<div class="wmid">${t}`+(w.note?`<p class="note">${esc(w.note)}</p>`:'')+(u?`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))} ↗</a>`:'')+(buy?`<div class="buyrow">${buy}</div>`:'')+`</div>`;
   const side=`<div class="wside">${top}${canWrite?`<button class="edit" type="button" data-edit="${esc(w.id)}" aria-label="${esc(w.title)} bewerken" title="Bewerken">${PEN}</button>`:''}</div>`;
-  return `<li class="wish">${pic}${mid}${side}</li>`;
+  return `<li class="wish${isB?' bought':''}">${pic}${mid}${side}</li>`;
 }
+/* wie kijkt er: bewaard op dit toestel, zodat je eigen lijstje een verrassing blijft */
+let me='';try{me=localStorage.getItem('cadeau-ik')||''}catch(e){}
+function setMe(id){me=id;try{localStorage.setItem('cadeau-ik',id)}catch(e){}$('#dme').open&&$('#dme').close();render()}
+function askMe(){
+  const cm=colorMap();
+  $('#meList').innerHTML=sortedPeople().map(p=>`<button class="mebtn" type="button" data-me="${esc(p.id)}" style="--c:${COLOR[cm[p.id]].h}"><i aria-hidden="true">${esc(String(p.name||'?').trim().charAt(0).toUpperCase())}</i>${esc(p.name||'Naamloos')}</button>`).join('');
+  if(!$('#dme').open)$('#dme').showModal();
+}
+function drawMe(){
+  const bar=$('#meBar');if(!loaded||!people.length){bar.hidden=true;return}
+  const p=people.find(x=>x.id===me);
+  if(!p){me='';bar.hidden=true;if(!$('#dw').open&&!$('#dp').open)askMe();return}
+  bar.hidden=false;bar.innerHTML=`<span>Je kijkt als <b>${esc(p.name)}</b>.</span><button class="linkbtn" type="button" id="meSwitch">Iemand anders?</button>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(b)setMe(b.dataset.me);if(e.target.id==='meSwitch')askMe()});
 /* metselwerk-indeling: elk label schuift op tot net onder het vorige in zijn kolom */
 function layoutBoard(){
   for(const el of board.children){el.style.gridRowEnd='';}
@@ -428,15 +464,18 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layoutBoard);
 function render(){
   const ps=sortedPeople(),cm=colorMap();
   board.innerHTML=ps.map(p=>{
-    const ws=wishes.filter(w=>w.person===p.id).sort((a,b)=>(b.prio?1:0)-(a.prio?1:0)||(a.created||0)-(b.created||0));
+    const other=me&&p.id!==me;
+    const ws=wishes.filter(w=>w.person===p.id).sort((a,b)=>(other?(a.bought?1:0)-(b.bought?1:0):0)||(b.prio?1:0)-(a.prio?1:0)||(a.created||0)-(b.created||0));
+    const nb=other?ws.filter(w=>w.bought).length:0;
     const n=String(p.name||'Naamloos');
-    return `<section class="col" style="--c:${COLOR[cm[p.id]].h}"><header class="ch"><span class="av" aria-hidden="true">${esc(n.trim().charAt(0).toUpperCase()||'?')}</span><div class="nm"><h2 title="${esc(n)}">${esc(n)}</h2><span class="cnt">${ws.length} ${ws.length===1?'wens':'wensen'}</span></div>`+
+    return `<section class="col" style="--c:${COLOR[cm[p.id]].h}"><header class="ch"><span class="av" aria-hidden="true">${esc(n.trim().charAt(0).toUpperCase()||'?')}</span><div class="nm"><h2 title="${esc(n)}">${esc(n)}</h2><span class="cnt">${ws.length} ${ws.length===1?'wens':'wensen'}${nb?' · '+nb+' gekocht':''}</span></div>`+
       (canWrite?`<button class="icon" type="button" data-rename="${esc(p.id)}" aria-label="Naam van ${esc(n)} wijzigen">${PEN}</button>`:'')+`</header>`+
       `<ul class="wl">${ws.map(wishHtml).join('')||'<li class="none">Nog geen wensen. Tijd om te dromen!</li>'}</ul>`+
       (canWrite?`<button class="add" type="button" data-add="${esc(p.id)}">+ Wens toevoegen</button>`:'')+`</section>`;
   }).join('')+(canWrite?`<button class="addp" type="button" id="addPerson">+ Persoon toevoegen</button>`:'');
   if(!ps.length&&!canWrite&&loaded)board.innerHTML='<p class="none">Er hangen nog geen lijstjes aan de boom.</p>';
   $('#ro').hidden=canWrite||!loaded;
+  drawMe();
   layoutBoard();
 }
 function apply(d){if(!d)return;people=d.people||[];wishes=d.wishes||[];loaded=true;setStatus('');render()}
@@ -453,7 +492,7 @@ function gasAdapter(){
   document.addEventListener('visibilitychange',check);
   canWrite=true;
   return{saveWish:(id,b)=>run('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>run('deleteWish',id).then(take),
-    savePerson:(id,b)=>run('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>run('deletePerson',id).then(take)};
+    setBought:(id,v)=>run('setBought',{id,bought:v}).then(take),savePerson:(id,b)=>run('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>run('deletePerson',id).then(take)};
 }
 /* koppeling met de Google Sheet vanaf een eigen adres: zonder cookies, dus zonder last van Google-accounts */
 function apiAdapter(url){
@@ -468,7 +507,7 @@ function apiAdapter(url){
   document.addEventListener('visibilitychange',check);
   canWrite=true;
   return{saveWish:(id,b)=>post('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>post('deleteWish',id).then(take),
-    savePerson:(id,b)=>post('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>post('deletePerson',id).then(take)};
+    setBought:(id,v)=>post('setBought',{id,bought:v}).then(take),savePerson:(id,b)=>post('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>post('deletePerson',id).then(take)};
 }
 async function dbAdapter(){
   const db=await window.claude.use('db');
@@ -481,7 +520,7 @@ async function dbAdapter(){
   db.collection('people').onSnapshot(s=>{people=s.docs.map(d=>({id:d.id,...d.data()}));gotP=true;done()},onErr);
   db.collection('wishes').onSnapshot(s=>{wishes=s.docs.map(d=>({id:d.id,...d.data()}));gotW=true;done()},onErr);
   const guard=p=>p.catch(e=>{if(e&&e.code==='invalid_argument'){canWrite=false;render()}throw e});
-  return{saveWish:(id,b)=>guard(id?db.doc('wishes/'+id).set(b):db.collection('wishes').add(b)),deleteWish:id=>guard(db.doc('wishes/'+id).delete()),
+  return{saveWish:(id,b)=>guard(id?db.doc('wishes/'+id).set(b):db.collection('wishes').add(b)),deleteWish:id=>guard(db.doc('wishes/'+id).delete()),setBought:(id,v)=>guard(db.doc('wishes/'+id).update({bought:v})),
     savePerson:(id,b)=>guard(id?db.doc('people/'+id).update(b):db.collection('people').add(b)),deletePerson:id=>guard(db.doc('people/'+id).delete())};
 }
 
@@ -527,7 +566,7 @@ $('#fw').addEventListener('submit',e=>{
   if(!title){fErr.textContent='Vul in wat het cadeau is.';fErr.hidden=false;$('#fTitle').focus();return}
   const url=normUrl($('#fUrl').value);
   if(url===null){fErr.textContent='Die link lijkt niet te kloppen. Plak het volledige adres van de webshop.';fErr.hidden=false;$('#fUrl').focus();return}
-  const body={person:$('#fPerson').value,title,url,price:$('#fPrice').value.trim(),note:$('#fNote').value.trim(),prio:$('#fPrio').checked,photo:fPhoto,created:editing?editing.created||Date.now():Date.now()};
+  const body={person:$('#fPerson').value,title,url,price:$('#fPrice').value.trim(),note:$('#fNote').value.trim(),prio:$('#fPrio').checked,photo:fPhoto,bought:!!(editing&&editing.bought),created:editing?editing.created||Date.now():Date.now()};
   busy($('#fSave'),async()=>{try{await api.saveWish(editing?editing.id:'',body);dw.close()}catch(err){fErr.textContent=errMsg(err);fErr.hidden=false}});
 });
 $('#fCancel').addEventListener('click',()=>dw.close());
@@ -584,6 +623,8 @@ board.addEventListener('click',e=>{
   else if(b.dataset.edit){const w=wishes.find(x=>x.id===b.dataset.edit);if(w)openWish(w)}
   else if(b.dataset.rename){const p=people.find(x=>x.id===b.dataset.rename);if(p)openPerson(p)}
   else if(b.id==='addPerson')openPerson(null);
+  else if(b.dataset.buy){const w=wishes.find(x=>x.id===b.dataset.buy);if(!w)return;const val=!w.bought;w.bought=val;render();
+    api.setBought(w.id,val).catch(err=>{w.bought=!val;render();setStatus(errMsg(err))})}
 });
 /* foto groot bekijken (ook voor wie enkel kijkt) */
 board.addEventListener('click',e=>{
