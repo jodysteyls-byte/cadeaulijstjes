@@ -48,11 +48,21 @@
 :root[data-sfeer=creme]{--head:light-dark(#EFE6D8,#26211B);--hl:light-dark(#9A5B2E,#E3B07A);--btnbg:#2E5E4A;--headink:light-dark(#2E2A24,#F3EDE3);--bg:light-dark(#FAF7F2,#151310);--gb:#2E5E4A;--gs:#244A3A;--gl:#3C7560;--gr:#E3C58A;--gk:#C9A86A}
 :root[data-sfeer=salie]{--head:#6F8370;--hl:#F1E3B8;--btnbg:#4E6B4A;--bg:light-dark(#F5F7F2,#121512);--snow:light-dark(#E7ECE3,#212820);--gb:#F1E9DC;--gs:#D8CDBA;--gl:#FFFFFF;--gr:#4E6B4A;--gk:#3C5539}
 :root[data-sfeer=grafiet]{--head:#2F3437;--hl:#E0C48A;--btnbg:#3F6E8C;--bg:light-dark(#F4F4F2,#121314);--snow:light-dark(#E6E6E3,#222426);--line:light-dark(#DDDCD7,#33363A);--gb:#E0C48A;--gs:#C9A86A;--gl:#F1DDA8;--gr:#3F6E8C;--gk:#2E5470}
-.themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}
+.sfeer{margin-top:18px}
+.sfeerbtn{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:6px 12px 6px 7px;border-radius:999px;border:0;cursor:pointer;background:color-mix(in srgb,var(--headink) 14%,transparent);color:var(--headink);font-size:.98rem}
+.sfeerbtn:hover{background:color-mix(in srgb,var(--headink) 24%,transparent)}
+.sfeerbtn i{width:24px;height:24px;border-radius:50%;flex:none;background:var(--d);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.sfeerbtn svg{width:18px;height:18px;transition:transform .2s}
+.sfeerbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.sfeerpanel{position:fixed;z-index:50;width:min(440px,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:18px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(10,25,18,.3);border-top:6px solid var(--btnbg)}
+.sfeerpanel .grp{margin:0 0 8px;font-weight:700;font-size:.95rem}
+.sfeerpanel .themes+.grp{margin-top:16px}
+.sfeerpanel .hint{margin:14px 0 0}
+.themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .themes>span{font-weight:700;font-size:.98rem;margin-right:2px}
-.themes button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px 6px 8px;border-radius:999px;border:0;background:color-mix(in srgb,var(--headink) 12%,transparent);color:var(--headink);cursor:pointer;font-weight:500;font-size:.95rem;white-space:nowrap}
-.themes button:hover{background:color-mix(in srgb,var(--headink) 22%,transparent)}
-.themes button[aria-pressed=true]{background:var(--headink);color:color-mix(in srgb,var(--head) 100%,#000);font-weight:700}
+.themes button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px 6px 8px;border-radius:999px;border:0;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);cursor:pointer;font-weight:500;font-size:.95rem;white-space:nowrap}
+.themes button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.themes button[aria-pressed=true]{background:var(--ink);color:var(--card);font-weight:700}
 .themes i{width:22px;height:22px;border-radius:50%;flex:none;background:var(--d);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -82,7 +92,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :root[data-zon="1"] .top::before{opacity:1}
 .zon{display:flex;align-items:center;gap:8px;margin:14px 0 0!important;font-size:1rem!important;font-weight:700!important}
 .zon svg{width:22px;height:22px;flex:none}
-.themes .sep{margin-left:8px;font-weight:700;font-size:.92rem;opacity:.85}
+
 :root[data-garland=none] .lights{visibility:hidden}
 :root[data-garland=bunting] .lights span::before{display:none}
 :root[data-garland=bunting] .lights span::after{left:12px;top:6px;width:24px;height:24px;border-radius:0;clip-path:polygon(0 0,100% 0,50% 100%);box-shadow:none}
@@ -232,7 +242,7 @@ function seizoenVan(d){const m=d.getMonth()+1,dag=d.getDate(),md=m*100+dag;
   <div class="snow" id="snow" aria-hidden="true"></div>
   <div class="in">
     <div><h1>Cadeaulijstjes</h1><p id="sub">Zet je wensen op je lijstje, <b>de elfjes lezen al mee!</b> Een hartje erbij? Dan weet de Kerstman wat je echt graag wil.</p>
-      <div class="themes" id="themes" role="group" aria-label="Kies je sfeer"></div>
+      <div class="sfeer"><button type="button" class="sfeerbtn" id="sfeerBtn" aria-expanded="false" aria-controls="sfeerPanel"><i id="sfeerDot"></i><span>Sfeer: <b id="sfeerNaam">Dennenbos</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <p class="zon" id="zon" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#FFD166"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/></svg><span>Het zonnetje schijnt in Hasselt, dus de lijstjes stralen mee.</span></p></div>
     <div class="art" aria-hidden="true"><svg class="rays" id="rays" viewBox="0 0 200 200" aria-hidden="true"><g fill="#FFE08A"><path d="M100 100 L194.6 91.5 L194.6 108.5z"/><path d="M100 100 L189.0 133.4 L181.5 148.7z"/><path d="M100 100 L165.7 168.6 L152.3 179.3z"/><path d="M100 100 L129.4 190.3 L112.7 194.1z"/><path d="M100 100 L87.3 194.1 L70.6 190.3z"/><path d="M100 100 L47.7 179.3 L34.3 168.6z"/><path d="M100 100 L18.5 148.7 L11.0 133.4z"/><path d="M100 100 L5.4 108.5 L5.4 91.5z"/><path d="M100 100 L11.0 66.6 L18.5 51.3z"/><path d="M100 100 L34.3 31.4 L47.7 20.7z"/><path d="M100 100 L70.6 9.7 L87.3 5.9z"/><path d="M100 100 L112.7 5.9 L129.4 9.7z"/><path d="M100 100 L152.3 20.7 L165.7 31.4z"/><path d="M100 100 L181.5 51.3 L189.0 66.6z"/></g><circle cx="100" cy="100" r="34" fill="#FFD166"/></svg><svg class="pic" id="pic" viewBox="0 0 200 130"><ellipse cx="60" cy="111" rx="42" ry="6" fill="#000" opacity=".22"/><rect x="18" y="50" width="84" height="58" rx="6" style="fill:var(--gb)"/><rect x="18" y="50" width="84" height="10" style="fill:var(--gs)"/><rect x="12" y="38" width="96" height="18" rx="5" style="fill:var(--gl)"/><rect x="53" y="38" width="14" height="70" style="fill:var(--gr)"/><path d="M60 38c-8-18-30-22-30-8 0 9 18 9 30 8zM60 38c8-18 30-22 30-8 0 9-18 9-30 8z" style="fill:var(--gr)"/><circle cx="60" cy="37" r="6" style="fill:var(--gk)"/><path d="M22 43h26" stroke="#fff" stroke-width="2.5" opacity=".45" stroke-linecap="round"/></svg></div>
   </div>
@@ -277,6 +287,12 @@ function seizoenVan(d){const m=d.getMonth()+1,dag=d.getDate(),md=m*100+dag;
   <p class="err" id="pErr" hidden></p>
   <div class="btns"><button type="button" class="ghost danger" id="pDel" hidden>Verwijderen</button><span class="sp"></span><button type="button" class="ghost" id="pCancel">Annuleren</button><button type="submit" class="btn" id="pSave">Bewaren</button></div>
 </form></dialog>
+
+<div class="sfeerpanel" id="sfeerPanel" hidden role="dialog" aria-label="Kies je sfeer">
+  <p class="grp" id="sfeerSeizoen">Kerstperiode</p><div class="themes" id="themes"></div>
+  <p class="grp">Neutraal, het hele jaar</p><div class="themes" id="themesN"></div>
+  <p class="hint">Je keuze geldt alleen op dit toestel.</p>
+</div>
 
 <dialog id="dme"><div class="in"><h3>Wie ben jij?</h3><p>Zo zie je bij de anderen wat al gekocht is, en blijft je eigen lijstje een verrassing. Je kiest dit maar één keer op dit toestel.</p><div class="melist" id="meList"></div></div></dialog>
 
@@ -478,7 +494,9 @@ function drawFall(){
 }
 function drawThemes(){
   const btn=t=>`<button type="button" data-k="${t.k}" aria-pressed="${t.k===theme.k}"><i style="--d:${t.d}"></i>${t.n}</button>`;
-  themesEl.innerHTML=`<span>Jouw sfeer (${season.n}):</span>`+season.opts.map(btn).join('')+`<span class="sep">Neutraal:</span>`+NEUTRAL.opts.map(btn).join('');
+  themesEl.innerHTML=season.opts.map(btn).join('');$('#themesN').innerHTML=NEUTRAL.opts.map(btn).join('');
+  $('#sfeerSeizoen').textContent=season.n.charAt(0).toUpperCase()+season.n.slice(1);
+  $('#sfeerNaam').textContent=theme.n;$('#sfeerDot').style.setProperty('--d',theme.d);
 }
 function setTheme(k,save){
   const neutral=NEUTRAL.opts.find(t=>t.k===k);
@@ -491,7 +509,16 @@ function setTheme(k,save){
   rootEl.dataset.pattern=look===NEUTRAL?'none':(SEASON_PAT[window.SEIZOEN]||'none');
   drawnFor='';drawLights();drawFall();drawThemes();applySun();
 }
-themesEl.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)setTheme(b.dataset.k,true)});
+const sfeerBtn=$('#sfeerBtn'),sfeerPanel=$('#sfeerPanel');
+function placePanel(){const r=sfeerBtn.getBoundingClientRect(),w=sfeerPanel.offsetWidth;
+  sfeerPanel.style.top=Math.round(r.bottom+8)+'px';sfeerPanel.style.left=Math.round(Math.max(12,Math.min(r.left,innerWidth-w-12)))+'px'}
+function openPanel(open){sfeerPanel.hidden=!open;sfeerBtn.setAttribute('aria-expanded',String(open));if(open){placePanel();const p=sfeerPanel.querySelector('[aria-pressed=true]');p&&p.focus()}}
+sfeerBtn.addEventListener('click',()=>openPanel(sfeerPanel.hidden));
+sfeerPanel.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){setTheme(b.dataset.k,true);openPanel(false);sfeerBtn.focus()}});
+document.addEventListener('click',e=>{if(!sfeerPanel.hidden&&!sfeerPanel.contains(e.target)&&!sfeerBtn.contains(e.target))openPanel(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sfeerPanel.hidden){openPanel(false);sfeerBtn.focus()}});
+addEventListener('resize',()=>{if(!sfeerPanel.hidden)placePanel()});
+addEventListener('scroll',()=>{if(!sfeerPanel.hidden)placePanel()},{passive:true});
 /* zonnige dag in Hasselt: gratis weerdienst Open-Meteo, hooguit om het half uur opgevraagd */
 const WEER_URL='https://api.open-meteo.com/v1/forecast?latitude=50.93&longitude=5.34&current=weather_code,is_day&timezone=Europe%2FBrussels';
 let sunny=false;
