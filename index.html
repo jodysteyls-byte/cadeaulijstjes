@@ -80,6 +80,8 @@ main{max-width:1240px;margin:0 auto;padding:clamp(34px,4vw,56px) max(5vw,16px) 6
 .wside{grid-column:3;display:flex;align-items:center;gap:2px}
 .wmid{min-width:7em}
 .buyrow{margin-top:6px}
+.fresh{display:inline-block;margin:0 0 3px;padding:1px 9px;border-radius:999px;background:var(--gold);color:#1E3A2E;font-size:.78rem;font-weight:700;letter-spacing:.01em}
+.fresh.alt{background:color-mix(in srgb,var(--gold) 35%,var(--card));color:var(--ink)}
 .wtop{display:flex;align-items:center;gap:6px}
 .heart{width:18px;height:18px;flex:none;color:var(--red)}
 .wt{display:block;font-weight:700;font-size:1.06rem;line-height:1.3;overflow-wrap:break-word;color:var(--ink)}
@@ -119,7 +121,7 @@ textarea{resize:vertical}
 .ro{margin:30px 0 0;color:var(--soft);font-size:.95rem}
 .mebar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 6px;color:var(--soft);font-size:.98rem}
 .mebar b{color:var(--ink)}
-.linkbtn{border:0;background:transparent;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;cursor:pointer;padding:8px 4px;font-weight:500}
+.linkbtn{justify-self:start;border:0;background:transparent;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;cursor:pointer;padding:8px 4px;font-weight:500}
 .melist{display:grid;gap:10px}
 .mebtn{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px 8px 8px;border-radius:14px;border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 10%,var(--card));cursor:pointer;font-weight:700;font-size:1.08rem;text-align:left}
 .mebtn:hover{background:color-mix(in srgb,var(--c) 20%,var(--card))}
@@ -215,6 +217,10 @@ legend{font-weight:500;font-size:.98rem;padding:0;margin-bottom:8px}
   <h3 id="dpTitle">Persoon toevoegen</h3>
   <label>Naam<input id="pName" maxlength="40" autocomplete="off"></label>
   <fieldset><legend>Jouw kleur</legend><div class="swatches" id="pSw"></div><p class="swinfo" id="pSwInfo"></p></fieldset>
+  <div class="lbl" id="pMailWrap" hidden><label for="pMail">E-mailadres voor het dagoverzicht</label>
+    <input id="pMail" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="naam@voorbeeld.be">
+    <p class="hint" id="pMailHint">Elke avond een mail als er die dag iets veranderde. Je adres komt nooit op de pagina.</p>
+    <button type="button" class="linkbtn" id="pMailClear" hidden>Geen mails meer</button></div>
   <p class="err" id="pErr" hidden></p>
   <div class="btns"><button type="button" class="ghost danger" id="pDel" hidden>Verwijderen</button><span class="sp"></span><button type="button" class="ghost" id="pCancel">Annuleren</button><button type="submit" class="btn" id="pSave">Bewaren</button></div>
 </form></dialog>
@@ -433,9 +439,19 @@ function wishHtml(w){
   const top=(w.prio||w.price)?`<div class="wtop">${w.prio?HEART:''}${w.price?`<span class="price">${esc(w.price)}</span>`:''}</div>`:'';
   const showBuy=me&&w.person!==me,isB=showBuy&&!!w.bought;
   const buy=showBuy&&canWrite?`<button class="buy" type="button" data-buy="${esc(w.id)}" aria-pressed="${isB}" aria-label="${esc(w.title)}: ${isB?'gekocht, klik om het vinkje weg te halen':'markeren als gekocht'}">${isB?'✓ Gekocht':'Gekocht?'}</button>`:(isB?'<span class="buy" aria-pressed="true">✓ Gekocht</span>':'');
-  const mid=`<div class="wmid">${t}`+(w.note?`<p class="note">${esc(w.note)}</p>`:'')+(u?`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))} ↗</a>`:'')+(buy?`<div class="buyrow">${buy}</div>`:'')+`</div>`;
+  const mid=`<div class="wmid">${freshLabel(w)}${t}`+(w.note?`<p class="note">${esc(w.note)}</p>`:'')+(u?`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))} ↗</a>`:'')+(buy?`<div class="buyrow">${buy}</div>`:'')+`</div>`;
   const side=`<div class="wside">${top}${canWrite?`<button class="edit" type="button" data-edit="${esc(w.id)}" aria-label="${esc(w.title)} bewerken" title="Bewerken">${PEN}</button>`:''}</div>`;
   return `<li class="wish${isB?' bought':''}">${pic}${mid}${side}</li>`;
+}
+/* nieuw sinds je vorige bezoek: onthouden per toestel */
+let lastSeen=0;try{lastSeen=Number(localStorage.getItem('cadeau-gezien'))||0}catch(e){}
+let seenSaved=false;
+function markSeen(){if(seenSaved)return;seenSaved=true;try{localStorage.setItem('cadeau-gezien',String(Date.now()))}catch(e){}}
+function freshLabel(w){
+  if(!lastSeen||(me&&w.by===me))return '';
+  if((w.created||0)>lastSeen)return '<span class="fresh">Nieuw</span>';
+  if((w.changed||0)>lastSeen)return '<span class="fresh alt">Aangepast</span>';
+  return '';
 }
 /* wie kijkt er: bewaard op dit toestel, zodat je eigen lijstje een verrassing blijft */
 let me='';try{me=localStorage.getItem('cadeau-ik')||''}catch(e){}
@@ -476,6 +492,7 @@ function render(){
   if(!ps.length&&!canWrite&&loaded)board.innerHTML='<p class="none">Er hangen nog geen lijstjes aan de boom.</p>';
   $('#ro').hidden=canWrite||!loaded;
   drawMe();
+  if(loaded)markSeen();
   layoutBoard();
 }
 function apply(d){if(!d)return;people=d.people||[];wishes=d.wishes||[];loaded=true;setStatus('');render()}
@@ -491,7 +508,7 @@ function gasAdapter(){
   refresh();setInterval(check,15000);
   document.addEventListener('visibilitychange',check);
   canWrite=true;
-  return{saveWish:(id,b)=>run('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>run('deleteWish',id).then(take),
+  return{saveWish:(id,b)=>run('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>run('deleteWish',{id,by:me}).then(take),mail:true,
     setBought:(id,v)=>run('setBought',{id,bought:v}).then(take),savePerson:(id,b)=>run('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>run('deletePerson',id).then(take)};
 }
 /* koppeling met de Google Sheet vanaf een eigen adres: zonder cookies, dus zonder last van Google-accounts */
@@ -506,7 +523,7 @@ function apiAdapter(url){
   refresh();setInterval(check,15000);
   document.addEventListener('visibilitychange',check);
   canWrite=true;
-  return{saveWish:(id,b)=>post('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>post('deleteWish',id).then(take),
+  return{saveWish:(id,b)=>post('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>post('deleteWish',{id,by:me}).then(take),mail:true,
     setBought:(id,v)=>post('setBought',{id,bought:v}).then(take),savePerson:(id,b)=>post('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>post('deletePerson',id).then(take)};
 }
 async function dbAdapter(){
@@ -566,7 +583,7 @@ $('#fw').addEventListener('submit',e=>{
   if(!title){fErr.textContent='Vul in wat het cadeau is.';fErr.hidden=false;$('#fTitle').focus();return}
   const url=normUrl($('#fUrl').value);
   if(url===null){fErr.textContent='Die link lijkt niet te kloppen. Plak het volledige adres van de webshop.';fErr.hidden=false;$('#fUrl').focus();return}
-  const body={person:$('#fPerson').value,title,url,price:$('#fPrice').value.trim(),note:$('#fNote').value.trim(),prio:$('#fPrio').checked,photo:fPhoto,bought:!!(editing&&editing.bought),created:editing?editing.created||Date.now():Date.now()};
+  const body={person:$('#fPerson').value,title,url,price:$('#fPrice').value.trim(),note:$('#fNote').value.trim(),prio:$('#fPrio').checked,photo:fPhoto,bought:!!(editing&&editing.bought),by:me,changed:Date.now(),created:editing?editing.created||Date.now():Date.now()};
   busy($('#fSave'),async()=>{try{await api.saveWish(editing?editing.id:'',body);dw.close()}catch(err){fErr.textContent=errMsg(err);fErr.hidden=false}});
 });
 $('#fCancel').addEventListener('click',()=>dw.close());
@@ -578,11 +595,17 @@ $('#fDel').addEventListener('click',()=>{
 /* persoon */
 const dp=$('#dp'),pErr=$('#pErr');
 function openPerson(p){
-  editingP=p||null;pErr.hidden=true;$('#dpTitle').textContent=p?'Naam wijzigen':'Persoon toevoegen';
+  editingP=p||null;pErr.hidden=true;$('#dpTitle').textContent=p?'Naam, kleur en e-mail':'Persoon toevoegen';
   $('#pName').value=p?p.name||'':'';$('#pSw').innerHTML='';
   $('#pDel').hidden=!p||wishes.some(w=>w.person===p.id);
+  clearMail=false;$('#pMail').value='';$('#pMailWrap').hidden=!(api&&api.mail);
+  const has=!!(p&&p.hasEmail);$('#pMailClear').hidden=!has;
+  $('#pMail').placeholder=has?'Er is al een adres ingesteld':'naam@voorbeeld.be';
+  $('#pMailHint').textContent=has?'Je krijgt het dagoverzicht al. Vul een nieuw adres in om het te veranderen.':'Elke avond een mail als er die dag iets veranderde. Je adres komt nooit op de pagina.';
   drawSw(p);dp.showModal();$('#pName').focus();
 }
+let clearMail=false;
+$('#pMailClear').addEventListener('click',()=>{clearMail=true;$('#pMail').value='';$('#pMailClear').hidden=true;$('#pMail').placeholder='naam@voorbeeld.be';$('#pMailHint').textContent='Je adres wordt gewist zodra je op Bewaren klikt.'});
 function drawSw(p){
   const cm=colorMap(),owner={};for(const q of people)if(!p||q.id!==p.id)owner[cm[q.id]]=q.name||'iemand';
   const prev=$('#pSw input:checked'),want=prev&&!owner[prev.value]?prev.value:(p?cm[p.id]:'');
@@ -599,9 +622,12 @@ $('#fp').addEventListener('submit',e=>{
   const r=$('#pSw input:checked');if(!r){pErr.textContent='Kies een kleur.';pErr.hidden=false;return}
   const color=r.value,cm=colorMap();
   if(people.some(q=>(!editingP||q.id!==editingP.id)&&cm[q.id]===color)){pErr.textContent='Die kleur is net gekozen door iemand anders. Kies een andere.';pErr.hidden=false;drawSw(editingP);return}
+  const email=$('#pMail').value.trim();
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){pErr.textContent='Dat e-mailadres lijkt niet te kloppen.';pErr.hidden=false;$('#pMail').focus();return}
+  const extra=api&&api.mail?{email,clearEmail:clearMail}:{};
   busy($('#pSave'),async()=>{try{
-    if(editingP){if(name!==editingP.name||color!==editingP.color)await api.savePerson(editingP.id,{name,color,order:editingP.order||0})}
-    else await api.savePerson('',{name,color,order:Math.max(0,...people.map(p=>p.order||0))+1});dp.close()}
+    if(editingP){if(name!==editingP.name||color!==editingP.color||email||clearMail)await api.savePerson(editingP.id,Object.assign({name,color,order:editingP.order||0},extra))}
+    else await api.savePerson('',Object.assign({name,color,order:Math.max(0,...people.map(p=>p.order||0))+1},extra));dp.close()}
   catch(err){pErr.textContent=errMsg(err);pErr.hidden=false}});
 });
 $('#pCancel').addEventListener('click',()=>dp.close());
@@ -614,7 +640,7 @@ const toast=$('#toast');
 function showToast(text,data){undoData=data;$('#toastText').textContent=text;toast.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{toast.hidden=true;undoData=null},7000)}
 $('#toastUndo').addEventListener('click',async()=>{
   const u=undoData;toast.hidden=true;undoData=null;if(!u)return;
-  try{await api.saveWish(u.id,u.data)}catch(err){setStatus(errMsg(err))}
+  try{await api.saveWish(u.id,Object.assign({},u.data,{by:me,changed:Date.now()}))}catch(err){setStatus(errMsg(err))}
 });
 
 board.addEventListener('click',e=>{
