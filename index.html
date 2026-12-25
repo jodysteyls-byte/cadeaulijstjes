@@ -284,7 +284,7 @@ function seizoenVan(d){const m=d.getMonth()+1,dag=d.getDate(),md=m*100+dag;
   </div>
   <label>Notitie<textarea id="fNote" rows="3" maxlength="500" placeholder="Maat, kleur, of iets gelijkaardigs mag ook"></textarea></label>
   <div class="gotrow" id="fGotRow" hidden>
-    <label class="chk"><input type="checkbox" id="fGot">Al dankbaar ontvangen</label>
+    <label class="chk"><input type="checkbox" id="fGot">al mogen ontvangen</label>
     <label id="fFromWrap" hidden>Van wie (mag leeg blijven)<input id="fFrom" maxlength="80" autocomplete="off" placeholder="Bv. Lesley"></label>
   </div>
   <div class="lbl">Foto
@@ -594,7 +594,7 @@ function wishHtml(w){
   const top=(w.prio||w.price)?`<div class="wtop">${w.prio?HEART:''}${w.price?`<span class="price">${esc(w.price)}</span>`:''}</div>`:'';
   const showBuy=me&&w.person!==me,isB=showBuy&&!!w.bought,mine=me&&w.person===me;
   const buy=showBuy&&canWrite?`<button class="buy" type="button" data-buy="${esc(w.id)}" aria-pressed="${isB}" aria-label="${esc(w.title)}: ${isB?'gekocht, klik om het vinkje weg te halen':'markeren als gekocht'}">${isB?'✓ Gekocht':'Gekocht?'}</button>`:(isB?'<span class="buy" aria-pressed="true">✓ Gekocht</span>':'');
-  const mid=`<div class="wmid">${freshLabel(w)}${t}`+(w.note?`<p class="note">${esc(w.note)}</p>`:'')+(u?`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))} ↗</a>`:'')+((buy||(mine&&canWrite))?`<div class="buyrow">${buy}${mine&&canWrite?`<button class="gotbtn" type="button" data-got="${esc(w.id)}" aria-label="${esc(w.title)} markeren als dankbaar ontvangen">Dankbaar ontvangen?</button>`:''}</div>`:'')+`</div>`;
+  const mid=`<div class="wmid">${freshLabel(w)}${t}`+(w.note?`<p class="note">${esc(w.note)}</p>`:'')+(u?`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))} ↗</a>`:'')+((buy||(mine&&canWrite))?`<div class="buyrow">${buy}${mine&&canWrite?`<button class="gotbtn" type="button" data-got="${esc(w.id)}" aria-label="${esc(w.title)} markeren als mogen ontvangen">mogen ontvangen?</button>`:''}</div>`:'')+`</div>`;
   const side=`<div class="wside">${top}${canWrite?`<button class="edit" type="button" data-edit="${esc(w.id)}" aria-label="${esc(w.title)} bewerken" title="Bewerken">${PEN}</button>`:''}</div>`;
   return `<li class="wish${isB?' bought':''}">${pic}${mid}${side}</li>`;
 }
@@ -627,7 +627,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(b
 let gotWish=null;
 function openGotDialog(w){
   gotWish=w;const cm=colorMap();
-  $('#gotWhat').textContent=`"${w.title}" komt bij je dankbaar ontvangen cadeaus te staan.`;
+  $('#gotWhat').textContent=`"${w.title}" komt bij de cadeaus die je mocht ontvangen.`;
   $('#gotChips').innerHTML=sortedPeople().filter(p=>p.id!==me).map(p=>`<button type="button" class="chip" aria-pressed="false" data-from="${esc(p.name||'')}" style="--c:${COLOR[cm[p.id]].h}">${esc(p.name||'Naamloos')}</button>`).join('');
   $('#gotOther').value='';$('#dgot').showModal();
 }
@@ -665,7 +665,7 @@ function render(){
       (canWrite?`<button class="icon" type="button" data-rename="${esc(p.id)}" aria-label="Naam van ${esc(n)} wijzigen">${PEN}</button>`:'')+`</header>`+
       `<ul class="wl">${ws.map(wishHtml).join('')||'<li class="none">Nog geen wensen. Tijd om te dromen!</li>'}</ul>`+
       (canWrite?`<button class="add" type="button" data-add="${esc(p.id)}">+ Wens toevoegen</button>`:'')+
-      (gw.length?`<details class="gotlist" data-gotfor="${esc(p.id)}"${openGot.has(p.id)?' open':''}><summary>Dankbaar ontvangen (${gw.length})</summary><ul>${gw.map(gotHtml).join('')}</ul></details>`:'')+`</section>`;
+      (gw.length?`<details class="gotlist" data-gotfor="${esc(p.id)}"${openGot.has(p.id)?' open':''}><summary>mogen ontvangen (${gw.length})</summary><ul>${gw.map(gotHtml).join('')}</ul></details>`:'')+`</section>`;
   }).join('')+(canWrite?`<button class="addp" type="button" id="addPerson">+ Persoon toevoegen</button>`:'');
   if(!ps.length&&!canWrite&&loaded)board.innerHTML='<p class="none">Er hangen nog geen lijstjes aan de boom.</p>';
   $('#ro').hidden=canWrite||!loaded;
