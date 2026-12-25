@@ -142,7 +142,26 @@ main{max-width:1240px;margin:0 auto;padding:clamp(34px,4vw,56px) max(5vw,16px) 6
 .wmid{grid-column:2;min-width:0}
 .wside{grid-column:3;display:flex;align-items:center;gap:2px}
 .wmid{min-width:7em}
-.buyrow{margin-top:6px}
+.buyrow{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.gotbtn{border:0;cursor:pointer;min-height:32px;padding:3px 12px;border-radius:999px;font-size:.88rem;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,var(--line))}
+.gotbtn:hover{background:color-mix(in srgb,var(--c) 26%,transparent)}
+.gotlist{margin:10px 18px 0;border-top:1px dashed var(--line);padding-top:6px}
+.gotlist summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;font-weight:700;color:var(--soft)}
+.gotlist summary::-webkit-details-marker{display:none}
+.gotlist summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin:0 4px}
+.gotlist[open] summary::before{transform:rotate(45deg)}
+.gotlist ul{list-style:none;margin:0;padding:0}
+.wish.got .ph,.wish.got .thumb{opacity:.7}
+.gotmeta{margin:2px 0 0;font-size:.9rem;color:var(--soft)}
+.gotmeta b{color:var(--ink);font-weight:700}
+.undo{border:0;background:transparent;color:var(--soft);font-size:.86rem;cursor:pointer;padding:6px 4px;text-decoration:underline;text-underline-offset:3px}
+.undo:hover{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;cursor:pointer;min-height:40px;padding:6px 14px;border-radius:999px;font-weight:700;background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 50%,var(--line));color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--c);color:#FFF8EC;box-shadow:none}
+#dgot form{padding:22px 22px 18px;display:grid;gap:14px}
+#dgot p{margin:0;color:var(--soft)}
+.gotrow{display:grid;gap:10px;padding:10px 12px;border-radius:12px;background:var(--snow)}
 .fresh{display:inline-block;margin:0 0 3px;padding:1px 9px;border-radius:999px;background:var(--gold);color:#1E3A2E;font-size:.78rem;font-weight:700;letter-spacing:.01em}
 .fresh.alt{background:color-mix(in srgb,var(--gold) 35%,var(--card));color:var(--ink)}
 .wtop{display:flex;align-items:center;gap:6px}
@@ -264,6 +283,10 @@ function seizoenVan(d){const m=d.getMonth()+1,dag=d.getDate(),md=m*100+dag;
     <label class="chk"><input type="checkbox" id="fPrio">Wil ik echt graag</label>
   </div>
   <label>Notitie<textarea id="fNote" rows="3" maxlength="500" placeholder="Maat, kleur, of iets gelijkaardigs mag ook"></textarea></label>
+  <div class="gotrow" id="fGotRow" hidden>
+    <label class="chk"><input type="checkbox" id="fGot">Al dankbaar ontvangen</label>
+    <label id="fFromWrap" hidden>Van wie (mag leeg blijven)<input id="fFrom" maxlength="80" autocomplete="off" placeholder="Bv. Lesley"></label>
+  </div>
   <div class="lbl">Foto
     <div class="photo">
       <div class="pv" id="fPv" hidden><img id="fImg" alt="Gekozen foto"></div>
@@ -293,6 +316,14 @@ function seizoenVan(d){const m=d.getMonth()+1,dag=d.getDate(),md=m*100+dag;
   <p class="grp">Neutraal, het hele jaar</p><div class="themes" id="themesN"></div>
   <p class="hint">Je keuze geldt alleen op dit toestel.</p>
 </div>
+
+<dialog id="dgot"><form id="fgot" novalidate>
+  <h3>Dankjewel!</h3>
+  <p id="gotWhat"></p>
+  <div class="lbl">Van wie kreeg je dit?<div class="chips" id="gotChips"></div></div>
+  <label>Of iemand anders<input id="gotOther" maxlength="60" autocomplete="off" placeholder="Bv. oma en opa"></label>
+  <div class="btns"><span class="sp"></span><button type="button" class="ghost" id="gotSkip">Overslaan</button><button type="submit" class="btn" id="gotSave">Bewaren</button></div>
+</form></dialog>
 
 <dialog id="dme"><div class="in"><h3>Wie ben jij?</h3><p>Zo zie je bij de anderen wat al gekocht is, en blijft je eigen lijstje een verrassing. Je kiest dit maar één keer op dit toestel.</p><div class="melist" id="meList"></div></div></dialog>
 
@@ -544,15 +575,26 @@ const errMsg=e=>{const c=e&&e.code,m=String(e&&e.message||'');
   return 'Bewaren lukte niet. Probeer het zo meteen opnieuw.'};
 const sortedPeople=()=>[...people].sort((a,b)=>(a.order??0)-(b.order??0)||String(a.name).localeCompare(String(b.name)));
 
+const fmtDate=ts=>{const d=new Date(ts),y=d.getFullYear()!==new Date().getFullYear();return d.toLocaleDateString('nl-BE',{day:'numeric',month:'long',...(y?{year:'numeric'}:{})})};
+function gotHtml(w){
+  const u=typeof w.url==='string'&&w.url.startsWith('https://')?w.url:'';
+  const t=u?`<a class="wt" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a>`:`<span class="wt">${esc(w.title)}</span>`;
+  const pic=validPhoto(w.photo)?`<button class="thumb" type="button" data-photo="${esc(w.id)}" aria-label="Foto van ${esc(w.title)} vergroten"><img src="${esc(w.photo)}" alt=""></button>`:`<span class="ph" aria-hidden="true">${iconSvg(iconKey(w))}</span>`;
+  const mine=me&&w.person===me;
+  const meta=`<p class="gotmeta">Gekregen op ${esc(fmtDate(w.received))}${w.from?` van <b>${esc(w.from)}</b>`:''}</p>`;
+  const side=`<div class="wside">${mine&&canWrite?`<button class="undo" type="button" data-ungot="${esc(w.id)}">Terugzetten</button><button class="edit" type="button" data-edit="${esc(w.id)}" aria-label="${esc(w.title)} bewerken" title="Bewerken">${PEN}</button>`:''}</div>`;
+  return `<li class="wish got">${pic}<div class="wmid">${t}${meta}</div>${side}</li>`;
+}
+const openGot=new Set();
 function wishHtml(w){
   const u=typeof w.url==='string'&&w.url.startsWith('https://')?w.url:'';
   const t=u?`<a class="wt" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(w.title)}</a>`:`<span class="wt">${esc(w.title)}</span>`;
   const img=validPhoto(w.photo);
   const pic=img?`<button class="thumb" type="button" data-photo="${esc(w.id)}" aria-label="Foto van ${esc(w.title)} vergroten"><img src="${esc(w.photo)}" alt=""></button>`:`<span class="ph" aria-hidden="true">${iconSvg(iconKey(w))}</span>`;
   const top=(w.prio||w.price)?`<div class="wtop">${w.prio?HEART:''}${w.price?`<span class="price">${esc(w.price)}</span>`:''}</div>`:'';
-  const showBuy=me&&w.person!==me,isB=showBuy&&!!w.bought;
+  const showBuy=me&&w.person!==me,isB=showBuy&&!!w.bought,mine=me&&w.person===me;
   const buy=showBuy&&canWrite?`<button class="buy" type="button" data-buy="${esc(w.id)}" aria-pressed="${isB}" aria-label="${esc(w.title)}: ${isB?'gekocht, klik om het vinkje weg te halen':'markeren als gekocht'}">${isB?'✓ Gekocht':'Gekocht?'}</button>`:(isB?'<span class="buy" aria-pressed="true">✓ Gekocht</span>':'');
-  const mid=`<div class="wmid">${freshLabel(w)}${t}`+(w.note?`<p class="note">${esc(w.note)}</p>`:'')+(u?`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))} ↗</a>`:'')+(buy?`<div class="buyrow">${buy}</div>`:'')+`</div>`;
+  const mid=`<div class="wmid">${freshLabel(w)}${t}`+(w.note?`<p class="note">${esc(w.note)}</p>`:'')+(u?`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))} ↗</a>`:'')+((buy||(mine&&canWrite))?`<div class="buyrow">${buy}${mine&&canWrite?`<button class="gotbtn" type="button" data-got="${esc(w.id)}" aria-label="${esc(w.title)} markeren als dankbaar ontvangen">Dankbaar ontvangen?</button>`:''}</div>`:'')+`</div>`;
   const side=`<div class="wside">${top}${canWrite?`<button class="edit" type="button" data-edit="${esc(w.id)}" aria-label="${esc(w.title)} bewerken" title="Bewerken">${PEN}</button>`:''}</div>`;
   return `<li class="wish${isB?' bought':''}">${pic}${mid}${side}</li>`;
 }
@@ -581,6 +623,27 @@ function drawMe(){
   bar.hidden=false;bar.innerHTML=`<span>Je kijkt als <b>${esc(p.name)}</b>.</span><button class="linkbtn" type="button" id="meSwitch">Iemand anders?</button>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(b)setMe(b.dataset.me);if(e.target.id==='meSwitch')askMe()});
+/* ontvangen: van wie kreeg je dit? */
+let gotWish=null;
+function openGotDialog(w){
+  gotWish=w;const cm=colorMap();
+  $('#gotWhat').textContent=`"${w.title}" komt bij je dankbaar ontvangen cadeaus te staan.`;
+  $('#gotChips').innerHTML=sortedPeople().filter(p=>p.id!==me).map(p=>`<button type="button" class="chip" aria-pressed="false" data-from="${esc(p.name||'')}" style="--c:${COLOR[cm[p.id]].h}">${esc(p.name||'Naamloos')}</button>`).join('');
+  $('#gotOther').value='';$('#dgot').showModal();
+}
+$('#gotChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)c.setAttribute('aria-pressed',String(c.getAttribute('aria-pressed')!=='true'))});
+function saveGot(withFrom){
+  const w=gotWish;if(!w)return;
+  const names=withFrom?[...$('#gotChips').querySelectorAll('[aria-pressed=true]')].map(c=>c.dataset.from):[];
+  const other=withFrom?$('#gotOther').value.trim():'';if(other)names.push(other);
+  const from=names.join(names.length>2?', ':' en ').replace(/, ([^,]*)$/,' en $1');
+  $('#dgot').close();const keep={r:w.received,f:w.from};w.received=Date.now();w.from=from;openGot.add(w.person);render();
+  api.setReceived(w.id,true,from).catch(err=>{w.received=keep.r;w.from=keep.f;render();setStatus(errMsg(err))});
+}
+$('#fgot').addEventListener('submit',e=>{e.preventDefault();saveGot(true)});
+$('#gotSkip').addEventListener('click',()=>saveGot(false));
+$('#fGot').addEventListener('change',()=>{$('#fFromWrap').hidden=!$('#fGot').checked;layoutBoard()});
+board.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.gotlist')){d.open?openGot.add(d.dataset.gotfor):openGot.delete(d.dataset.gotfor);layoutBoard()}},true);
 /* metselwerk-indeling: elk label schuift op tot net onder het vorige in zijn kolom */
 function layoutBoard(){
   for(const el of board.children){el.style.gridRowEnd='';}
@@ -594,13 +657,15 @@ function render(){
   const ps=sortedPeople(),cm=colorMap();
   board.innerHTML=ps.map(p=>{
     const other=me&&p.id!==me;
-    const ws=wishes.filter(w=>w.person===p.id).sort((a,b)=>(other?(a.bought?1:0)-(b.bought?1:0):0)||(b.prio?1:0)-(a.prio?1:0)||(a.created||0)-(b.created||0));
+    const gw=wishes.filter(w=>w.person===p.id&&w.received).sort((a,b)=>b.received-a.received);
+    const ws=wishes.filter(w=>w.person===p.id&&!w.received).sort((a,b)=>(other?(a.bought?1:0)-(b.bought?1:0):0)||(b.prio?1:0)-(a.prio?1:0)||(a.created||0)-(b.created||0));
     const nb=other?ws.filter(w=>w.bought).length:0;
     const n=String(p.name||'Naamloos');
     return `<section class="col" style="--c:${COLOR[cm[p.id]].h}"><header class="ch"><span class="av" aria-hidden="true">${esc(n.trim().charAt(0).toUpperCase()||'?')}</span><div class="nm"><h2 title="${esc(n)}">${esc(n)}</h2><span class="cnt">${ws.length} ${ws.length===1?'wens':'wensen'}${nb?' · '+nb+' gekocht':''}</span></div>`+
       (canWrite?`<button class="icon" type="button" data-rename="${esc(p.id)}" aria-label="Naam van ${esc(n)} wijzigen">${PEN}</button>`:'')+`</header>`+
       `<ul class="wl">${ws.map(wishHtml).join('')||'<li class="none">Nog geen wensen. Tijd om te dromen!</li>'}</ul>`+
-      (canWrite?`<button class="add" type="button" data-add="${esc(p.id)}">+ Wens toevoegen</button>`:'')+`</section>`;
+      (canWrite?`<button class="add" type="button" data-add="${esc(p.id)}">+ Wens toevoegen</button>`:'')+
+      (gw.length?`<details class="gotlist" data-gotfor="${esc(p.id)}"${openGot.has(p.id)?' open':''}><summary>Dankbaar ontvangen (${gw.length})</summary><ul>${gw.map(gotHtml).join('')}</ul></details>`:'')+`</section>`;
   }).join('')+(canWrite?`<button class="addp" type="button" id="addPerson">+ Persoon toevoegen</button>`:'');
   if(!ps.length&&!canWrite&&loaded)board.innerHTML='<p class="none">Er hangen nog geen lijstjes aan de boom.</p>';
   $('#ro').hidden=canWrite||!loaded;
@@ -622,7 +687,7 @@ function gasAdapter(){
   document.addEventListener('visibilitychange',check);
   canWrite=true;
   return{saveWish:(id,b)=>run('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>run('deleteWish',{id,by:me}).then(take),mail:true,
-    setBought:(id,v)=>run('setBought',{id,bought:v}).then(take),savePerson:(id,b)=>run('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>run('deletePerson',id).then(take)};
+    setBought:(id,v)=>run('setBought',{id,bought:v}).then(take),setReceived:(id,v,from)=>run('setReceived',{id,received:v,from,by:me}).then(take),savePerson:(id,b)=>run('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>run('deletePerson',id).then(take)};
 }
 /* koppeling met de Google Sheet vanaf een eigen adres: zonder cookies, dus zonder last van Google-accounts */
 function apiAdapter(url){
@@ -637,7 +702,7 @@ function apiAdapter(url){
   document.addEventListener('visibilitychange',check);
   canWrite=true;
   return{saveWish:(id,b)=>post('saveWish',Object.assign({id},b)).then(take),deleteWish:id=>post('deleteWish',{id,by:me}).then(take),mail:true,
-    setBought:(id,v)=>post('setBought',{id,bought:v}).then(take),savePerson:(id,b)=>post('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>post('deletePerson',id).then(take)};
+    setBought:(id,v)=>post('setBought',{id,bought:v}).then(take),setReceived:(id,v,from)=>post('setReceived',{id,received:v,from,by:me}).then(take),savePerson:(id,b)=>post('savePerson',Object.assign({id},b)).then(take),deletePerson:id=>post('deletePerson',id).then(take)};
 }
 async function dbAdapter(){
   const db=await window.claude.use('db');
@@ -650,7 +715,7 @@ async function dbAdapter(){
   db.collection('people').onSnapshot(s=>{people=s.docs.map(d=>({id:d.id,...d.data()}));gotP=true;done()},onErr);
   db.collection('wishes').onSnapshot(s=>{wishes=s.docs.map(d=>({id:d.id,...d.data()}));gotW=true;done()},onErr);
   const guard=p=>p.catch(e=>{if(e&&e.code==='invalid_argument'){canWrite=false;render()}throw e});
-  return{saveWish:(id,b)=>guard(id?db.doc('wishes/'+id).set(b):db.collection('wishes').add(b)),deleteWish:id=>guard(db.doc('wishes/'+id).delete()),setBought:(id,v)=>guard(db.doc('wishes/'+id).update({bought:v})),
+  return{saveWish:(id,b)=>guard(id?db.doc('wishes/'+id).set(b):db.collection('wishes').add(b)),deleteWish:id=>guard(db.doc('wishes/'+id).delete()),setBought:(id,v)=>guard(db.doc('wishes/'+id).update({bought:v})),setReceived:(id,v,from)=>guard(db.doc('wishes/'+id).update({received:v?Date.now():0,from:v?from:''})),
     savePerson:(id,b)=>guard(id?db.doc('people/'+id).update(b):db.collection('people').add(b)),deletePerson:id=>guard(db.doc('people/'+id).delete())};
 }
 
@@ -665,7 +730,9 @@ function openWish(w,personId){
   $('#fPerson').value=w?w.person:personId;
   $('#fTitle').value=w?w.title||'':'';$('#fUrl').value=w?w.url||'':'';$('#fPrice').value=w?w.price||'':'';
   $('#fNote').value=w?w.note||'':'';$('#fPrio').checked=!!(w&&w.prio);$('#fDel').hidden=!w;
-  setPhoto(w&&validPhoto(w.photo)?w.photo:'');$('#fImgHint').textContent='Bv. een foto uit de webshop of uit je galerij.';
+  setPhoto(w&&validPhoto(w.photo)?w.photo:'');
+  $('#fGot').checked=false;$('#fFrom').value='';$('#fFromWrap').hidden=true;
+  $('#fGotRow').hidden=!(!w&&me&&personId===me);$('#fImgHint').textContent='Bv. een foto uit de webshop of uit je galerij.';
   dw.showModal();$('#fTitle').focus();
 }
 /* foto: op het toestel verkleinen tot een kleine jpeg */
@@ -696,7 +763,7 @@ $('#fw').addEventListener('submit',e=>{
   if(!title){fErr.textContent='Vul in wat het cadeau is.';fErr.hidden=false;$('#fTitle').focus();return}
   const url=normUrl($('#fUrl').value);
   if(url===null){fErr.textContent='Die link lijkt niet te kloppen. Plak het volledige adres van de webshop.';fErr.hidden=false;$('#fUrl').focus();return}
-  const body={person:$('#fPerson').value,title,url,price:$('#fPrice').value.trim(),note:$('#fNote').value.trim(),prio:$('#fPrio').checked,photo:fPhoto,bought:!!(editing&&editing.bought),by:me,changed:Date.now(),created:editing?editing.created||Date.now():Date.now()};
+  const body={person:$('#fPerson').value,title,url,price:$('#fPrice').value.trim(),note:$('#fNote').value.trim(),prio:$('#fPrio').checked,photo:fPhoto,bought:!!(editing&&editing.bought),received:!editing&&!$('#fGotRow').hidden&&$('#fGot').checked,from:$('#fFrom').value.trim(),by:me,changed:Date.now(),created:editing?editing.created||Date.now():Date.now()};
   busy($('#fSave'),async()=>{try{await api.saveWish(editing?editing.id:'',body);dw.close()}catch(err){fErr.textContent=errMsg(err);fErr.hidden=false}});
 });
 $('#fCancel').addEventListener('click',()=>dw.close());
@@ -762,6 +829,9 @@ board.addEventListener('click',e=>{
   else if(b.dataset.edit){const w=wishes.find(x=>x.id===b.dataset.edit);if(w)openWish(w)}
   else if(b.dataset.rename){const p=people.find(x=>x.id===b.dataset.rename);if(p)openPerson(p)}
   else if(b.id==='addPerson')openPerson(null);
+  else if(b.dataset.got){const w=wishes.find(x=>x.id===b.dataset.got);if(w)openGotDialog(w)}
+  else if(b.dataset.ungot){const w=wishes.find(x=>x.id===b.dataset.ungot);if(!w)return;const keep={r:w.received,f:w.from};w.received=0;w.from='';render();
+    api.setReceived(w.id,false,'').catch(err=>{w.received=keep.r;w.from=keep.f;render();setStatus(errMsg(err))})}
   else if(b.dataset.buy){const w=wishes.find(x=>x.id===b.dataset.buy);if(!w)return;const val=!w.bought;w.bought=val;render();
     api.setBought(w.id,val).catch(err=>{w.bought=!val;render();setStatus(errMsg(err))})}
 });
